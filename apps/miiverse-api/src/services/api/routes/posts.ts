@@ -525,7 +525,11 @@ async function newPost(request: express.Request, response: express.Response): Pr
 			has_error: '0',
 			version: '1',
 			post: {
-				post: post.json({ with_mii: true })
+				// The console never re-fetches what it just posted (confirmed via server
+				// logs - no GET /v1/posts/<id> follows a POST from the same client) and
+				// relies entirely on this response, so it needs the same fields the by-ID
+				// download route includes for WSC's online banters.
+				post: post.json({ with_mii: true, app_data: true, topic_tag: true })
 			}
 		}
 	}).end({ pretty: true, allowEmpty: true }));
