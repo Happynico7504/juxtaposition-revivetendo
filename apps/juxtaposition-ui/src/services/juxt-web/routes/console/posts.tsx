@@ -100,7 +100,7 @@ postsRouter.get('/:post_id/oembed.json', async function (req, res) {
 		description: post.body,
 		author_name: post.screen_name,
 		author_url: 'https://juxt.pretendo.network/users/show?pid=' + post.pid,
-		provider_name: 'Juxtaposition - Pretendo Network',
+		provider_name: 'Juxtaposition - Revivetendo',
 		provider_url: `https://juxt.pretendo.network`,
 		...img
 	};
