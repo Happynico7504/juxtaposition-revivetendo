@@ -87,7 +87,7 @@ postsRouter.get('/:post_id/oembed.json', async function (req, res) {
 		};
 	} else {
 		img = {
-			thumbnail_url: 'https://pretendo.network/assets/images/opengraph/opengraph-image.png',
+			thumbnail_url: 'https://juxt.pretendo.cc/assets/web/images/opengraph-image.png',
 			thumbnail_width: 727,
 			thumbnail_height: 298
 		};

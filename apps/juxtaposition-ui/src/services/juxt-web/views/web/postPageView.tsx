@@ -55,7 +55,7 @@ function PostHead(props: PostPageViewProps): ReactNode {
 			<meta property="og:title" content={title} />
 			<meta property="og:description" content={description} />
 			<meta property="og:url" content={`https://juxt.pretendo.cc/posts/${post.id}`} />
-			<meta property="og:image" content={image ?? 'https://pretendo.network/assets/images/opengraph/opengraph-image.png'} />
+			<meta property="og:image" content={image ?? 'https://juxt.pretendo.cc/assets/web/images/opengraph-image.png'} />
 			<meta property="og:site_name" content="Juxtaposition - Revivetendo" />
 
 			{/* Twitter Meta Tags */}
