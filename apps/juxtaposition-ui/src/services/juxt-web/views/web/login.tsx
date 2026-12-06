@@ -16,18 +16,17 @@ export function LoginHead(): ReactNode {
 			<meta property="og:title" content="Juxtaposition" />
 			<meta property="og:description" content="An open source Nintendo Network replacement that aims to build custom servers for the WiiU and 3DS family of consoles" />
 			<meta property="og:type" content="website" />
-			<meta property="og:url" content="https://juxt.pretendo.network/" />
-			<meta property="og:image" content="https://juxt.pretendo.cc/assets/web/images/opengraph-image.png" />
+			<meta property="og:url" content="https://olv-web.nicochristmann.net/" />
+			<meta property="og:image" content="https://olv-web.nicochristmann.net/assets/web/images/opengraph-image.png" />
 			<meta property="og:image:alt" content="Juxtaposition" />
 			<meta property="og:site_name" content="Juxtaposition" />
 
 			{/* twitter embeds */}
-			<meta name="twitter:url" content="https://juxt.pretendo.network/" />
+			<meta name="twitter:url" content="https://olv-web.nicochristmann.net/" />
 			<meta name="twitter:card" content="summary_large_image" />
-			<meta name="twitter:site" content="@PretendoNetwork" />
-			<meta name="twitter:title" content="Pretendo Network" />
+			<meta name="twitter:title" content="Revivetendo" />
 			<meta name="twitter:description" content="An open source Nintendo Network replacement that aims to build custom servers for the WiiU and 3DS family of consoles" />
-			<meta name="twitter:image" content="https://juxt.pretendo.cc/assets/web/images/opengraph-image.png" />
+			<meta name="twitter:image" content="https://olv-web.nicochristmann.net/assets/web/images/opengraph-image.png" />
 
 			{/* google seo */}
 			<meta name="description" content="An open source Nintendo Network replacement that aims to build custom servers for the WiiU and 3DS family of consoles" />

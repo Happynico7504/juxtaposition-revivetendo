@@ -87,7 +87,7 @@ postsRouter.get('/:post_id/oembed.json', async function (req, res) {
 		};
 	} else {
 		img = {
-			thumbnail_url: 'https://juxt.pretendo.cc/assets/web/images/opengraph-image.png',
+			thumbnail_url: 'https://olv-web.nicochristmann.net/assets/web/images/opengraph-image.png',
 			thumbnail_width: 727,
 			thumbnail_height: 298
 		};
@@ -99,9 +99,9 @@ postsRouter.get('/:post_id/oembed.json', async function (req, res) {
 		title: `${post.screen_name} (@${postPNID.username}) - ${community?.name}`,
 		description: post.body,
 		author_name: post.screen_name,
-		author_url: 'https://juxt.pretendo.network/users/show?pid=' + post.pid,
+		author_url: 'https://olv-web.nicochristmann.net/users/show?pid=' + post.pid,
 		provider_name: 'Juxtaposition - Revivetendo',
-		provider_url: `https://juxt.pretendo.network`,
+		provider_url: `https://olv-web.nicochristmann.net`,
 		...img
 	};
 	res.send(doc);

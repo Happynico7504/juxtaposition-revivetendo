@@ -54,17 +54,15 @@ function PostHead(props: PostPageViewProps): ReactNode {
 			<meta property="og:type" content="article" />
 			<meta property="og:title" content={title} />
 			<meta property="og:description" content={description} />
-			<meta property="og:url" content={`https://juxt.pretendo.cc/posts/${post.id}`} />
-			<meta property="og:image" content={image ?? 'https://juxt.pretendo.cc/assets/web/images/opengraph-image.png'} />
+			<meta property="og:url" content={`https://olv-web.nicochristmann.net/posts/${post.id}`} />
+			<meta property="og:image" content={image ?? 'https://olv-web.nicochristmann.net/assets/web/images/opengraph-image.png'} />
 			<meta property="og:site_name" content="Juxtaposition - Revivetendo" />
 
 			{/* Twitter Meta Tags */}
 			<meta name="twitter:card" content="summary_large_image" />
 			<meta name="twitter:title" content={title} />
 			<meta name="twitter:description" content={description} />
-			<meta name="twitter:site" content="@PretendoNetwork" />
 			{image ? <meta name="twitter:image" content={image} /> : null }
-			<meta name="twitter:creator" content="@PretendoNetwork" />
 		</>
 	);
 }
