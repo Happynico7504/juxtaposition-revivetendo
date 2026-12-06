@@ -7,7 +7,7 @@ import type { SubCommunityViewProps } from '@/services/juxt-web/views/portal/sub
 
 export function WebSubCommunityView(props: SubCommunityViewProps): ReactNode {
 	return (
-		<WebRoot>
+		<WebRoot head={<title>{T.str('community.related_to', { community: props.community.name })}</title>}>
 			<h2 id="title" className="page-header">
 				<T k="community.related_to" values={{ community: props.community.name }} />
 			</h2>

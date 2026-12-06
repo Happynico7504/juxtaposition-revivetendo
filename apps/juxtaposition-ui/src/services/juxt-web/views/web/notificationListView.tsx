@@ -106,7 +106,7 @@ export function WebNotificationListView(props: NotificationListViewProps): React
 
 export function WebNotificationWrapperView(props: NotificationWrapperViewProps): ReactNode {
 	return (
-		<WebRoot>
+		<WebRoot head={<title>{T.str('global.notifications')}</title>}>
 			<h2 id="title" className="page-header">
 				<T k="global.notifications" />
 			</h2>

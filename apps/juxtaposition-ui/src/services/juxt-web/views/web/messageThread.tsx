@@ -86,7 +86,7 @@ export function WebMessageThreadView(props: MessageThreadViewProps): ReactNode {
 	const otherUserName = cache.getUserName(props.otherUser.pid) ?? '';
 
 	return (
-		<WebRoot>
+		<WebRoot head={<title>{otherUserName}</title>}>
 			<h2 id="title" className="page-header">
 				{otherUserName}
 			</h2>

@@ -51,7 +51,7 @@ export function WebFeedTabs(props: FeedTabsProps): ReactNode {
 
 export function WebPersonalFeedView(props: FeedViewProps): ReactNode {
 	return (
-		<WebRoot>
+		<WebRoot head={<title>{T.str('global.my_feed')}</title>}>
 			<h2 id="title" className="page-header">
 				<T k="global.activity_feed" />
 			</h2>
@@ -68,7 +68,7 @@ export function WebPersonalFeedView(props: FeedViewProps): ReactNode {
 
 export function WebPeopleFeedView(props: FeedViewProps): ReactNode {
 	return (
-		<WebRoot>
+		<WebRoot head={<title>{T.str('global.people_feed')}</title>}>
 			<h2 id="title" className="page-header">
 				<T k="global.activity_feed" />
 			</h2>
@@ -85,7 +85,7 @@ export function WebPeopleFeedView(props: FeedViewProps): ReactNode {
 
 export function WebGlobalFeedView(props: FeedViewProps): ReactNode {
 	return (
-		<WebRoot>
+		<WebRoot head={<title>{T.str('global.global_feed')}</title>}>
 			<h2 id="title" className="page-header">
 				<T k="global.activity_feed" />
 			</h2>

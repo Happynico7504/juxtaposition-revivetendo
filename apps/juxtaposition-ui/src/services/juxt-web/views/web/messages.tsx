@@ -24,7 +24,7 @@ export function WebMessagesView(props: MessagesViewProps): ReactNode {
 	const user = useUser();
 	const cache = useCache();
 	return (
-		<WebRoot>
+		<WebRoot head={<title>{T.str('global.messages')}</title>}>
 			<h2 id="title" className="page-header">
 				<T k="global.messages" />
 			</h2>

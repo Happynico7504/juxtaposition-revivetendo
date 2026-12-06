@@ -11,7 +11,7 @@ export type TopicTagViewProps = {
 
 export function WebTopicTagView(props: TopicTagViewProps): ReactNode {
 	return (
-		<WebRoot>
+		<WebRoot head={<title>{T.str('global.activity_feed')}</title>}>
 			<h2 id="title" className="page-header">
 				<T k="global.activity_feed" />
 			</h2>

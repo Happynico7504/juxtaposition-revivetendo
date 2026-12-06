@@ -35,7 +35,7 @@ export function WebCommunityItem(props: CommunityItemProps): ReactNode {
 
 export function WebCommunityListView(props: CommunityListViewProps): ReactNode {
 	return (
-		<WebRoot>
+		<WebRoot head={<title>{T.str('all_communities.text')}</title>}>
 			<h2 id="title" className="page-header">
 				<T k="all_communities.text" />
 			</h2>
@@ -55,7 +55,7 @@ export function WebCommunityListView(props: CommunityListViewProps): ReactNode {
 
 export function WebCommunityOverviewView(props: CommunityOverviewViewProps): ReactNode {
 	return (
-		<WebRoot>
+		<WebRoot head={<title>{T.str('global.communities')}</title>}>
 			<h2 id="title" className="page-header">
 				<T k="global.communities" />
 			</h2>
