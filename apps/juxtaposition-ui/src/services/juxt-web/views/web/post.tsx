@@ -14,14 +14,48 @@ export type PostScreenshotProps = {
 	post: InferSchemaType<typeof PostSchema> | Post;
 };
 
+// Wii Street U doesn't upload a real screenshot - it embeds a Google Street
+// View image URL (signed for Nintendo's long-dead enterprise account, now
+// 403ing) in app_data instead, so post.screenshot is always empty for this
+// app. Recover a renderable image from the embedded panoid/yaw/pitch via
+// our own streetview-thumbnail proxy - see that route's doc comment.
+type WiiStreetUAppData = { id?: string; yaw?: number; pitch?: number };
+
+export function decodeWiiStreetUAppData(appData: string | undefined | null): WiiStreetUAppData | null {
+	if (!appData) {
+		return null;
+	}
+	try {
+		const decoded = Buffer.from(appData, 'base64').toString('utf8').replace(/\0+$/, '');
+		const parsed: unknown = JSON.parse(decoded);
+		if (typeof parsed === 'object' && parsed !== null && 'id' in parsed && typeof (parsed as { id: unknown }).id === 'string') {
+			return parsed as WiiStreetUAppData;
+		}
+	} catch {
+		// Not Wii Street U's app_data shape - fine, most apps' app_data isn't JSON at all.
+	}
+	return null;
+}
+
 export function WebPostScreenshot(props: PostScreenshotProps): ReactNode {
 	const url = useUrl();
 	const post = props.post;
-	if (!post.screenshot) {
-		return <></>;
+	if (post.screenshot) {
+		return <img id={post.id ?? undefined} className="screenshot" src={url.cdn(post.screenshot)} />;
 	}
 
-	return <img id={post.id ?? undefined} className="screenshot" src={url.cdn(post.screenshot)} />;
+	const wiiStreetU = decodeWiiStreetUAppData(post.app_data);
+	if (wiiStreetU?.id) {
+		return (
+			<img
+				id={post.id ?? undefined}
+				className="screenshot"
+				src={url.url('/streetview-thumbnail', { panoid: wiiStreetU.id, yaw: wiiStreetU.yaw, pitch: wiiStreetU.pitch })}
+			/>
+		);
+	}
+
+	return <></>;
 }
 
 export type PostViewProps = {

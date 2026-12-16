@@ -6,6 +6,7 @@ import { useUser } from '@/services/juxt-web/views/common/hooks/useUser';
 import { CtrMiiIcon } from '@/services/juxt-web/views/ctr/components/ui/CtrMiiIcon';
 import { CtrButton } from '@/services/juxt-web/views/ctr/components/ui/CtrButton';
 import { T } from '@/services/juxt-web/views/common/components/T';
+import { decodeWiiStreetUAppData } from '@/services/juxt-web/views/web/post';
 import type { ReactNode } from 'react';
 import type { PostScreenshotProps, PostViewProps } from '@/services/juxt-web/views/web/post';
 
@@ -13,6 +14,15 @@ function CtrPostScreenshot(props: PostScreenshotProps): ReactNode {
 	const url = useUrl();
 	const post = props.post;
 	if (!post.screenshot) {
+		const wiiStreetU = decodeWiiStreetUAppData(post.app_data);
+		if (wiiStreetU?.id) {
+			return (
+				<img
+					className="post-screenshot"
+					src={url.url('/streetview-thumbnail', { panoid: wiiStreetU.id, yaw: wiiStreetU.yaw, pitch: wiiStreetU.pitch })}
+				/>
+			);
+		}
 		return <></>;
 	}
 

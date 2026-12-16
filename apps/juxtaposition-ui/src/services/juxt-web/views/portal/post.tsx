@@ -5,6 +5,7 @@ import { useCache } from '@/services/juxt-web/views/common/hooks/useCache';
 import { useUser } from '@/services/juxt-web/views/common/hooks/useUser';
 import { PortalUIIcon } from '@/services/juxt-web/views/portal/components/ui/PortalUIIcon';
 import { T } from '@/services/juxt-web/views/common/components/T';
+import { decodeWiiStreetUAppData } from '@/services/juxt-web/views/web/post';
 import type { ReactNode } from 'react';
 import type { PostScreenshotProps, PostViewProps } from '@/services/juxt-web/views/web/post';
 
@@ -13,6 +14,15 @@ function PortalPostScreenshot(props: PostScreenshotProps): ReactNode {
 
 	const post = props.post;
 	if (!post.screenshot) {
+		const wiiStreetU = decodeWiiStreetUAppData(post.app_data);
+		if (wiiStreetU?.id) {
+			return (
+				<img
+					className="post-screenshot"
+					src={url.url('/streetview-thumbnail', { panoid: wiiStreetU.id, yaw: wiiStreetU.yaw, pitch: wiiStreetU.pitch })}
+				/>
+			);
+		}
 		return <></>;
 	}
 

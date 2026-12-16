@@ -18,6 +18,7 @@ const webRouter = express.Router();
 router.use(detectVersion);
 router.use(routes.STATIC);
 router.use(routes.ENTRYPOINT);
+router.use(routes.STREETVIEW_THUMBNAIL);
 router.use(checkDiscovery);
 
 // Create subdomains

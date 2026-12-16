@@ -10,6 +10,7 @@ import { topicsRouter } from '@/services/juxt-web/routes/console/topics';
 import { loginRouter } from '@/services/juxt-web/routes/web/login';
 import { staticRouter } from '@/services/juxt-web/routes/console/static';
 import { entrypointRouter } from '@/services/juxt-web/routes/console/entrypoint';
+import { streetviewThumbnailRouter } from '@/services/juxt-web/routes/console/streetviewThumbnail';
 import { baseAdminRouter } from '@/services/juxt-web/routes/admin';
 import { wscPlayersRouter } from '@/services/juxt-web/routes/console/wscPlayers';
 
@@ -27,5 +28,6 @@ export const routes = {
 	ADMIN: baseAdminRouter,
 	STATIC: staticRouter,
 	ENTRYPOINT: entrypointRouter,
+	STREETVIEW_THUMBNAIL: streetviewThumbnailRouter,
 	WSC_PLAYERS: wscPlayersRouter
 };
