@@ -11,7 +11,8 @@ import {
 	getCommunityByTitleID,
 	getCommunityByTitleIDPreferBanter,
 	subCommunityParentID,
-	getUserContent
+	getUserContent,
+	resolveCommunityIdAlias
 } from '@/database';
 import { ApiErrorCode, badRequest, serverError } from '@/errors';
 import type { HydratedCommunityDocument } from '@/types/mongoose/community';
@@ -37,12 +38,20 @@ async function commonGetSubCommunity(paramPack: ParamPack, communityID: string |
 		return null;
 	}
 
-	const query = {
-		parent: subCommunityParentID(paramPack.title_id, parentCommunity),
-		community_id: communityID
-	};
+	const parent = subCommunityParentID(paramPack.title_id, parentCommunity);
+	let community = await Community.findOne({ parent, community_id: communityID });
 
-	const community = await Community.findOne(query);
+	// See posts.ts's newPost for why this alias resolution is needed: a
+	// wide (64-bit olive_community_id) sub-community gets truncated to u32
+	// by nn::olv before the client reports its ID back here. The resolved
+	// value is a full olive_community_id, not a community_id, so it needs
+	// matching against the other field.
+	if (!community && communityID !== undefined) {
+		const resolved = await resolveCommunityIdAlias(communityID);
+		if (resolved !== communityID) {
+			community = await Community.findOne({ parent, olive_community_id: resolved });
+		}
+	}
 
 	if (!community) {
 		return null;

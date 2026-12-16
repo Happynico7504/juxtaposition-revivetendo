@@ -18,7 +18,8 @@ import {
 	getCommunityByTitleIDPreferBanter,
 	getRegionalBanterCommunity,
 	getSharedBanterCommunity,
-	getDuplicatePosts
+	getDuplicatePosts,
+	resolveCommunityIdAlias
 } from '@/database';
 import { Post } from '@/models/post';
 import { Community } from '@/models/community';
@@ -310,7 +311,17 @@ async function newPost(request: express.Request, response: express.Response): Pr
 		return badRequest(response, ApiErrorCode.BAD_PARAMS);
 	}
 
-	const communityID = bodyCheck.data.community_id || '';
+	// nn::olv's GetCommunityId() truncates a 64-bit olive_community_id to
+	// u32 before the client ever reports it back here, so a freshly created
+	// community (whose olive_community_id is a full 64-bit random value,
+	// see tryCreateCommunity) gets posted to with a community_id matching
+	// neither its own community_id nor its real olive_community_id, and
+	// newPost's resolution below falls through to NOT_FOUND_COMMUNITY even
+	// though the community genuinely exists - see
+	// resolveCommunityIdAlias's own doc comment, and
+	// feedback_community_id_truncation_posting (2026-12-16) for the
+	// console-facing report this fixed.
+	const communityID = await resolveCommunityIdAlias(bodyCheck.data.community_id || '');
 	const messageBody = bodyCheck.data.body?.trim();
 	const painting = bodyCheck.data.painting?.toString('base64') ?? '';
 	const screenshot = bodyCheck.data.screenshot?.toString('base64') ?? '';
