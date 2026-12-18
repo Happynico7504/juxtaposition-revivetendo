@@ -118,6 +118,8 @@
     "content_placeholder": "Share your thoughts in a post to a community or to your followers.",
     "screenshots_coming_soon": "Screenshots are not ready yet. Check back soon!",
     "no_screenshot": "No Screenshot",
+    "add_screenshot": "Add Screenshot",
+    "remove_screenshot": "Remove Screenshot",
     "spoiler_label": "Spoiler",
     "painting_close": "Cancel",
     "painting_submit": "OK",

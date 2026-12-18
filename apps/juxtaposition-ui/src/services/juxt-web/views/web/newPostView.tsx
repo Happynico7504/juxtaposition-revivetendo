@@ -1,6 +1,7 @@
 import { T } from '@/services/juxt-web/views/common/components/T';
 import { useUrl } from '@/services/juxt-web/views/common/hooks/useUrl';
 import { useUser } from '@/services/juxt-web/views/common/hooks/useUser';
+import { WebUIIcon } from '@/services/juxt-web/views/web/components/ui/WebUIIcon';
 import type { ReactNode } from 'react';
 import type { CommunityShotMode } from '@/models/communities';
 import type { Community } from '@/api/generated';
@@ -89,6 +90,29 @@ export function WebNewPostView(props: NewPostViewProps): ReactNode {
 								))}
 							</ul>
 						</div>
+						{props.shotMode !== 'block'
+							? (
+									<div className="screenshot-selector">
+										<label className="screenshot-picker-label" htmlFor="screenshot-file-input" data-sound="SE_WAVE_BALLOON_OPEN">
+											<img id="screenshot-preview" className="screenshot-preview-image" src="" style={{ display: 'none' }} />
+											<span id="screenshot-picker-icon" className="screenshot-picker-icon">
+												<WebUIIcon name="camera" title={T.str('new_post.add_screenshot')} />
+											</span>
+											<input id="screenshot-file-input" type="file" accept="image/*" style={{ display: 'none' }} evt-change="onScreenshotFileChosen(this)" />
+										</label>
+										<button
+											type="button"
+											id="screenshot-clear-button"
+											className="screenshot-clear-button"
+											style={{ display: 'none' }}
+											evt-click="clearScreenshot()"
+										>
+											<T k="new_post.remove_screenshot" />
+										</button>
+										<input id="screenshot-value" type="hidden" name="screenshot" value="" />
+									</div>
+								)
+							: null}
 						<div className="textarea-container textarea-with-menu active-text">
 							<menu className="textarea-menu">
 								<li className="textarea-menu-text">

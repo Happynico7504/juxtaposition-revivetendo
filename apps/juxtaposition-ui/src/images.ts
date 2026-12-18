@@ -171,7 +171,14 @@ const validResolutions: ScreenshotRes[] = [
 	{ full: res(800, 450), thumb: res(320, 180), big: null, aspect: '16:9' },
 	{ full: res(400, 240), thumb: res(320, 192), big: res(800, 480), aspect: '5:3' },
 	{ full: res(320, 240), thumb: res(320, 240), big: res(640, 480), aspect: '4:3' },
-	{ full: res(640, 480), thumb: res(320, 240), big: null, aspect: '4:3' }
+	{ full: res(640, 480), thumb: res(320, 240), big: null, aspect: '4:3' },
+	// Web screenshot uploads only - client-side canvas cover-crops any picked
+	// image to exactly this before upload (see web.js's onScreenshotFileChosen),
+	// so this doesn't collide with any native console capture resolution above.
+	// thumb/big reuse the existing 16:9 CSS classes (ctr/portal already size
+	// those exactly 320x180/800x450), so no template or CSS changes needed for
+	// those platforms - only "full" (shown as-is on web) is actually 720p.
+	{ full: res(1280, 720), thumb: res(320, 180), big: res(800, 450), aspect: '16:9' }
 ];
 
 function processScreenshot(image: IMagickImage): Screenshot | null {

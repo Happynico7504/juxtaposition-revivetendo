@@ -359,3 +359,87 @@ function closePainting(save) {
 	paintingOverlay.style.display = 'none';
 }
 window.closePainting = closePainting;
+
+const SCREENSHOT_WIDTH = 1280;
+const SCREENSHOT_HEIGHT = 720;
+
+// Web has no native in-game screenshot capture (unlike ctr/portal, which read
+// a live screenshot straight off the console) - the user instead picks an
+// arbitrary image file here, which this cover-crops to exactly 1280x720
+// client-side, since the server's validResolutions check (see images.ts)
+// requires an exact match and won't resize itself.
+function onScreenshotFileChosen(input) {
+	const file = input.files && input.files[0];
+	if (!file) {
+		return;
+	}
+
+	const reader = new FileReader();
+	reader.onload = function () {
+		const img = new Image();
+		img.onload = function () {
+			const canvas = document.createElement('canvas');
+			canvas.width = SCREENSHOT_WIDTH;
+			canvas.height = SCREENSHOT_HEIGHT;
+			const ctx = canvas.getContext('2d');
+
+			// Cover-crop: scale so the image fully covers the 1280x720 box,
+			// then center-crop whichever source dimension overhangs.
+			const targetAspect = SCREENSHOT_WIDTH / SCREENSHOT_HEIGHT;
+			const srcAspect = img.width / img.height;
+			let sx = 0;
+			let sy = 0;
+			let sw = img.width;
+			let sh = img.height;
+			if (srcAspect > targetAspect) {
+				sw = sh * targetAspect;
+				sx = (img.width - sw) / 2;
+			} else {
+				sh = sw / targetAspect;
+				sy = (img.height - sh) / 2;
+			}
+			ctx.drawImage(img, sx, sy, sw, sh, 0, 0, SCREENSHOT_WIDTH, SCREENSHOT_HEIGHT);
+
+			const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+			const value = document.getElementById('screenshot-value');
+			const preview = document.getElementById('screenshot-preview');
+			const icon = document.getElementById('screenshot-picker-icon');
+			const clearButton = document.getElementById('screenshot-clear-button');
+			if (!value || !preview || !clearButton) {
+				return;
+			}
+
+			value.value = dataUrl.substring(dataUrl.indexOf(',') + 1);
+			preview.src = dataUrl;
+			preview.style.display = '';
+			if (icon) {
+				icon.style.display = 'none';
+			}
+			clearButton.style.display = '';
+		};
+		img.src = reader.result;
+	};
+	reader.readAsDataURL(file);
+}
+window.onScreenshotFileChosen = onScreenshotFileChosen;
+
+function clearScreenshot() {
+	const value = document.getElementById('screenshot-value');
+	const preview = document.getElementById('screenshot-preview');
+	const icon = document.getElementById('screenshot-picker-icon');
+	const input = document.getElementById('screenshot-file-input');
+	const clearButton = document.getElementById('screenshot-clear-button');
+	if (!value || !preview || !input || !clearButton) {
+		return;
+	}
+
+	value.value = '';
+	preview.src = '';
+	preview.style.display = 'none';
+	if (icon) {
+		icon.style.display = '';
+	}
+	input.value = '';
+	clearButton.style.display = 'none';
+}
+window.clearScreenshot = clearScreenshot;

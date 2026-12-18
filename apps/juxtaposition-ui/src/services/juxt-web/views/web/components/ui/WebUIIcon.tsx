@@ -17,6 +17,7 @@ import usersIcon from '../../assets/users.svg?raw';
 import homeIcon from '../../assets/home.svg?raw';
 import hammerIcon from '../../assets/hammer.svg?raw';
 import rightIcon from '../../assets/right_line.svg?raw';
+import cameraIcon from '../../assets/camera_icon.svg?raw';
 import type { ReactNode } from 'react';
 
 const icons = {
@@ -35,7 +36,8 @@ const icons = {
 	'users': usersIcon,
 	'home': homeIcon,
 	'hammer': hammerIcon,
-	'right-arrow': rightIcon
+	'right-arrow': rightIcon,
+	'camera': cameraIcon
 } as const;
 
 type WebUIIcon = keyof typeof icons;

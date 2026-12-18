@@ -1111,6 +1111,45 @@ input[type="radio"] {
   cursor: pointer;
 }
 
+.screenshot-selector {
+  display: flex;
+  align-items: center;
+  gap: 1ch;
+  margin-bottom: 1em;
+}
+
+.screenshot-picker-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 45px; /* 16:9, matching the 1280x720 this uploads as */
+  border-radius: 0.5em;
+  background: var(--background-alt-alt);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.screenshot-picker-icon {
+  color: var(--text-secondary);
+}
+
+.screenshot-preview-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.screenshot-clear-button {
+  border: none;
+  background: var(--background-alt-alt);
+  color: var(--text-secondary);
+  border-radius: 0.5em;
+  padding: 0.5em 1ch;
+  cursor: pointer;
+}
+
 .feeling-button-normal {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' fill='%23fff' viewBox='0 0 256 256'%3E%3Ccircle cx='128' cy='128' r='96' stroke='%23fff' stroke-miterlimit='10' stroke-width='16'/%3E%3Cline x1='88' y1='160' x2='168' y2='160' fill='none' stroke='%23846abd' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3Ccircle cx='92' cy='108' r='12' fill='%23846abd'/%3E%3Ccircle cx='164' cy='108' r='12' fill='%23846abd' /%3E%3C/svg%3E") !important;
 }
