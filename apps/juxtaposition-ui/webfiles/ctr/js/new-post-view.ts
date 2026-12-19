@@ -97,20 +97,20 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 	// unconditionally, before any early return below.
 	var shotUpload = page.querySelector('[data-shot-upload]') as HTMLInputElement | null;
 	var shotPreview = page.querySelector('[data-shot-preview]') as HTMLImageElement | null;
-	// The wrapper div, not shotUpload itself - NetFront ignores background/
-	// border styling on a real file input, so the visible "selected" state
-	// toggles on the plain div/span sitting visually behind/around it (see
-	// newPostView.tsx) instead.
+	// The wrapper div, not shotUpload itself - NetFront won't show a
+	// background/border set on the file input directly, so the visible
+	// "selected" state toggles on the plain span sitting over it instead
+	// (see newPostView.tsx).
 	var shotFileLabel = page.querySelector('#shot-file-label') as HTMLElement | null;
 	if (shotUpload) {
-		// A real, always-tappable <input type=file> sitting right next to the
-		// spoiler checkbox (see newPostView.tsx), not a separate control whose
-		// handler calls .click() on it elsewhere - NetFront only opens the
-		// native file dialog from user activation on the element actually
-		// tapped. A 'change' here during normal editing can only come from
-		// that real dialog - the lls-populate path below never fires it, and
-		// the only other place shotUpload is click()ed is the submit handler
-		// below, by which point editing is already done.
+		// A real, always-tappable <input type=file> (see newPostView.tsx),
+		// not a separate control whose handler calls .click() on it
+		// elsewhere - NetFront only opens the native file dialog from user
+		// activation on the element actually tapped. A 'change' here during
+		// normal editing can only come from that real dialog - the
+		// lls-populate path below never fires it, and the only other place
+		// shotUpload is click()ed is the submit handler below, by which
+		// point editing is already done.
 		shotUpload.addEventListener('change', () => {
 			if (!shotUpload.files || shotUpload.files.length === 0) {
 				return;

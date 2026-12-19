@@ -38,13 +38,14 @@ export type CtrPostComposeFieldsProps = {
 	// screenshot tab, which needs a specific community's shot permissions and so
 	// isn't always applicable (Post Later has no community context at all).
 	children?: ReactNode;
-	// Always-visible control rendered to the right of the feeling selector,
-	// in the free space next to it - e.g. the SD card photo picker, which
-	// (unlike the shot tab's own live game-screen capture) isn't tied to a
-	// specific community or running game and isn't part of the
-	// body/painting tab group, so it shouldn't be hidden inside a tab or
-	// squeezed into the already-tight tab-button row (where it previously
-	// pushed the spoiler checkbox down into the text box).
+	// Always-visible control rendered on its own full-width row - e.g. the
+	// SD card photo picker, which (unlike the shot tab's own live
+	// game-screen capture) isn't tied to a specific community or running
+	// game and isn't part of the body/painting tab group. Needs the full
+	// row width: every attempt to squeeze it into a tight existing row
+	// (the tab-button row, the free space beside the feeling selector)
+	// left NetFront unable to render its native file-input chrome at all,
+	// dropping it from both display and D-pad focus order.
 	shotPicker?: ReactNode;
 };
 
@@ -68,8 +69,8 @@ export function CtrPostComposeFields(props: CtrPostComposeFieldsProps): ReactNod
 						/>
 					))}
 				</menu>
-				{props.shotPicker}
 			</div>
+			{props.shotPicker ? <div className="shot-picker-row">{props.shotPicker}</div> : null}
 			<CtrTabsView>
 				<CtrTabView name="_post_type" value="body" sprite="sp-text-input" default>
 					<textarea

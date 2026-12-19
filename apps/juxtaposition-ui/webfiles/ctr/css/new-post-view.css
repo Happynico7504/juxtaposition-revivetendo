@@ -230,52 +230,61 @@
             margin: 3px;
         }
     }
+}
 
-    /* The SD card photo picker - sits in the free space to the right of
-       .buttons above (256px content box, 300px container). NetFront
-       doesn't let CSS style a file input's own native chrome
-       (background/border are ignored, confirmed on hardware) and won't
-       respect a height/width on it either, so the visible button here is
-       actually .shot-picker-standalone-label, a plain span - the real
-       <input type=file> sits on top of it (absolute, same size, opacity: 0,
-       not display:none, so it stays hit-testable), meaning whatever the
-       user actually taps is still the literal input directly, same as a
-       label-wrapped hidden input would give, but without needing :has() or
-       relying on label click-forwarding. Not part of the body/painting tab
-       group below, so picking a photo here doesn't switch away from either
-       of those - it can be combined with typed text. */
-    .shot-picker-standalone {
-        position: relative;
-        width: 34px;
-        height: 35px;
-        margin-left: 5px;
+/* The SD card photo picker's own full-width row, between the feeling
+   selector and the body/painting tabs - not part of the body/painting tab
+   group below, so picking a photo here doesn't switch away from either of
+   those; it can be combined with typed text. Squeezing it into a tight
+   existing row (34px beside the feeling selector, inside the tab-button
+   row) previously left NetFront unable to render anything for it at all
+   and dropped it out of D-pad focus order - that turned out to be a real
+   engine-permission bug (OLV's ChromeClient hardcoded file-select to
+   "disabled"), now fixed, so it gets real room here.
 
-        .shot-file-input {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0;
-            margin: 0;
-        }
-    }
-    .shot-picker-standalone-label {
-        display: flex;
-        align-items: center;
-        justify-content: center;
+   NetFront still won't style a file input's own native chrome
+   (background/border are ignored) or draw custom text in it, so the
+   visible button is .shot-picker-standalone-label, a plain span - the
+   real <input type=file> sits on top of it (absolute, same size,
+   opacity: 0, not display:none, so it stays hit-testable), meaning
+   whatever the user actually taps is still the literal input directly. */
+.shot-picker-row {
+    width: 300px;
+    margin: 0 auto 5px;
+    text-align: center;
+}
+
+.shot-picker-standalone {
+    position: relative;
+    display: inline-block;
+    width: 160px;
+    height: 30px;
+
+    .shot-file-input {
+        position: absolute;
+        top: 0;
+        left: 0;
         width: 100%;
         height: 100%;
-        font-size: 9px;
-        line-height: 1.1;
-        text-align: center;
-        color: #f4e7f4;
+        opacity: 0;
+        margin: 0;
+    }
+}
 
-        border: 1px solid gray;
-        border-radius: 2px;
-        background: -webkit-gradient(linear, left top, left bottom, from(#3b1b3b), to(#5c2a5c)) 0 0;
-    }
-    .shot-picker-standalone.selected .shot-picker-standalone-label {
-        background: -webkit-gradient(linear, left top, left bottom, from(#bd6dbd), to(#b53cb5)) 0 0;
-    }
+.shot-picker-standalone-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: #f4e7f4;
+    font-size: 11px;
+
+    background: -webkit-gradient(linear, left top, left bottom, from(#3b1b3b), to(#5c2a5c)) 0 0;
+    border: 1px solid gray;
+    border-radius: 2px;
+}
+
+.shot-picker-standalone.selected .shot-picker-standalone-label {
+    background: -webkit-gradient(linear, left top, left bottom, from(#bd6dbd), to(#b53cb5)) 0 0;
 }
