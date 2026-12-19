@@ -36,21 +36,25 @@ export function CtrNewPostView(props: NewPostViewProps): ReactNode {
 						// always available, same as on web. Gets its own full-width row
 						// (see CtrPostComposeFields), not squeezed into the tab-button
 						// row or the free space beside the feeling selector - neither
-						// had room for NetFront to render anything for this. The real
-						// <input type="file"> sits on top (absolutely positioned, same
-						// size, opacity:0 - not display:none, which would remove it from
-						// hit-testing) over a plain styled span underneath, since
-						// NetFront won't style a file input's own native chrome
-						// directly. It's the SAME input the shot tab below hands to
-						// cave.lls_setCaptureImage for a live capture - querying it by
-						// its data-shot-upload attribute doesn't care where in the DOM
-						// it physically sits.
-						<div className="shot-picker-standalone" id="shot-file-label" title={T.str('new_post.pick_photo')}>
-							<span className="shot-picker-standalone-label">
-								<T k="new_post.pick_photo" />
-							</span>
-							<input type="file" name="shot" data-shot-upload="1" accept="image/*" capture className="shot-file-input" />
-						</div>
+						// had room for NetFront to render anything for this. Back to a
+						// bare, unstyled input again: the overlay version (a styled
+						// span with the real input layered transparently on top of it)
+						// went dead on hardware too even after the ChromeClient patch,
+						// so testing whether the wrapper/overlay itself is what's
+						// eating the tap, isolated from any styling. It's the SAME
+						// input the shot tab below hands to cave.lls_setCaptureImage
+						// for a live capture - querying it by its data-shot-upload
+						// attribute doesn't care where in the DOM it physically sits.
+						<input
+							type="file"
+							name="shot"
+							data-shot-upload="1"
+							accept="image/*"
+							capture
+							id="shot-file-label"
+							className="shot-picker-standalone"
+							title={T.str('new_post.pick_photo')}
+						/>
 					)}
 				>
 					{props.shotMode !== 'block'
