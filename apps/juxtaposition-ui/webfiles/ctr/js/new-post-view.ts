@@ -96,19 +96,27 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 		return;
 	}
 	var shotMode = shot_tab.getAttribute('data-shot-mode')!;
-	// Hide on game's request
-	if (shotMode === 'allow' && !cave.capture_isEnabled()) {
-		shot_tab.style.display = 'none';
-		return;
-	}
 
 	// input type file
 	var shotUpload = page.querySelector('[data-shot-upload]') as HTMLInputElement;
 	// radios
 	var shots = page.querySelectorAll('[data-shot]') as NodeListOf<HTMLInputElement>;
 	var shotClear = page.querySelector('[data-shot-clear]') as HTMLInputElement;
+	var shotFile = page.querySelector('[data-shot-file]') as HTMLInputElement | null;
+	var shotFileLabel = page.querySelector('#shot-file-label') as HTMLElement | null;
 	// preview
 	var shotPreview = page.querySelector('[data-shot-preview]') as HTMLImageElement;
+
+	// A game can disable live screen capture (anti-spoiler/anti-piracy) - that
+	// only applies to the top/bottom buttons, which capture that game's own
+	// screen. Picking an unrelated photo from the SD card doesn't touch the
+	// game's screen at all, so it stays available either way.
+	var liveCaptureEnabled = !(shotMode === 'allow' && !cave.capture_isEnabled());
+	if (!liveCaptureEnabled) {
+		shots.forEach((s) => {
+			s.style.display = 'none';
+		});
+	}
 
 	// top/bottom screen picker
 	function pickShot(e: Event): void {
@@ -120,8 +128,16 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 	}
 	shots.forEach(s => s.addEventListener('change', pickShot));
 
-	// has to be enabled at submission
+	// has to be enabled at submission - only for a top/bottom pick though
+	// (marked by the lls attribute pickShot sets above): that's what makes
+	// clicking shotUpload silently pull in the capture instead of opening a
+	// real file dialog. A real SD-card pick (below) is already sitting in
+	// shotUpload.files from the user's own earlier interactive pick, so
+	// clicking again here would just pointlessly reopen that dialog.
 	page.addEventListener('submit', () => {
+		if (!shotUpload.hasAttribute('lls')) {
+			return;
+		}
 		// Fidget with disabled to keep it out of the D-pad navigation
 		shotUpload.disabled = false;
 		shotUpload.focus();
@@ -136,8 +152,41 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 		shotUpload.value = '';
 	});
 
+	// SD card photo picker - a real <input type=file>, unlike top/bottom's
+	// lls-backed native screen capture shortcut.
+	if (shotFile) {
+		shotFile.addEventListener('change', () => {
+			shotPreview.style.backgroundImage = '';
+			shotUpload.removeAttribute('lls');
+			shotUpload.disabled = false;
+			shotUpload.click();
+		});
+
+		shotUpload.addEventListener('change', () => {
+			// Only reachable this way for a real SD-card pick - the lls-populate
+			// path above doesn't go through a user-facing dialog the same way,
+			// and a top/bottom pick already shows its own preview via pickShot
+			// before shotUpload itself ever changes.
+			if (!shotUpload.hasAttribute('lls') && shotUpload.files && shotUpload.files.length > 0) {
+				shotPreview.style.backgroundImage = `url(${URL.createObjectURL(shotUpload.files[0])})`;
+			}
+		});
+	}
+
+	if (shotFileLabel && shotFile) {
+		var shotTypeRadios = page.querySelectorAll('input[name="shot-type"]') as NodeListOf<HTMLInputElement>;
+		function syncFileLabelSelected(): void {
+			shotFileLabel!.classList.toggle('selected', shotFile!.checked);
+		}
+		shotTypeRadios.forEach(r => r.addEventListener('change', syncFileLabelSelected));
+	}
+
 	// actually populate the images after page load (laggy)
 	function shot(e: Event): void {
+		if (!liveCaptureEnabled) {
+			e.currentTarget?.removeEventListener(e.type, shot);
+			return;
+		}
 		shots.forEach((s) => {
 			var num = parseInt(s.getAttribute('data-shot')!);
 			var lls = s.getAttribute('data-lls')!;

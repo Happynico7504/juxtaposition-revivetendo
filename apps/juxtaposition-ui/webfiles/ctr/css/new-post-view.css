@@ -148,6 +148,31 @@
             }
         }
 
+        /* No live preview to show until a file is actually picked (unlike
+           .shot, whose own background-image IS the preview), and :checked
+           can't style a parent label without :has(), so new-post-view.ts
+           toggles this class directly on change. */
+        label.shot.file {
+            margin: auto;
+            border: 1px solid #f4e7f4;
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #f4e7f4;
+            font-size: 9px;
+            line-height: 1.1;
+            height: 50px; /* 48 + border, matches .shot */
+            width: 66px;
+            &.selected {
+                border: 1px solid #b53cb5;
+            }
+            input {
+                display: none;
+            }
+        }
+
         #shot-clear {
             width: 17px;
             height: 17px;

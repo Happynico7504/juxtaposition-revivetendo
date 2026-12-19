@@ -36,6 +36,10 @@ export function CtrNewPostView(props: NewPostViewProps): ReactNode {
 									<div className="shot-picker">
 										<input type="radio" name="shot-type" className="shot top" data-shot="1" data-lls="shot-top" />
 										<input type="radio" name="shot-type" className="shot btm" data-shot="0" data-lls="shot-btm" />
+										<label className="shot file" id="shot-file-label">
+											<input type="radio" name="shot-type" data-shot-file="1" />
+											<T k="new_post.pick_photo" />
+										</label>
 										<div id="shot-clear">
 											<div className="sprite sp-clear centred" />
 											<input type="radio" name="shot-type" data-shot-clear="1" />
