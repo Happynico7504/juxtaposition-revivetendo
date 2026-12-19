@@ -97,6 +97,11 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 	// unconditionally, before any early return below.
 	var shotUpload = page.querySelector('[data-shot-upload]') as HTMLInputElement | null;
 	var shotPreview = page.querySelector('[data-shot-preview]') as HTMLImageElement | null;
+	// The wrapper div, not shotUpload itself - NetFront ignores background/
+	// border styling on a real file input, so the visible "selected" state
+	// toggles on the plain div/span sitting visually behind/around it (see
+	// newPostView.tsx) instead.
+	var shotFileLabel = page.querySelector('#shot-file-label') as HTMLElement | null;
 	if (shotUpload) {
 		// A real, always-tappable <input type=file> sitting right next to the
 		// spoiler checkbox (see newPostView.tsx), not a separate control whose
@@ -120,7 +125,9 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 			if (shotClear) {
 				shotClear.checked = false;
 			}
-			shotUpload.classList.add('selected');
+			if (shotFileLabel) {
+				shotFileLabel.classList.add('selected');
+			}
 		});
 	}
 
@@ -158,7 +165,9 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 		// would reopen the file dialog on top of a file that's still there.
 		shotUpload!.value = '';
 		shotUpload!.setAttribute('lls', lls);
-		shotUpload!.classList.remove('selected');
+		if (shotFileLabel) {
+			shotFileLabel.classList.remove('selected');
+		}
 	}
 	shots.forEach(s => s.addEventListener('change', pickShot));
 
@@ -187,7 +196,9 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 			}
 			shotUpload!.removeAttribute('lls');
 			shotUpload!.value = '';
-			shotUpload!.classList.remove('selected');
+			if (shotFileLabel) {
+				shotFileLabel.classList.remove('selected');
+			}
 		});
 	}
 

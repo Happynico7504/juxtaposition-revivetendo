@@ -33,25 +33,24 @@ export function CtrNewPostView(props: NewPostViewProps): ReactNode {
 						// Not tab-gated like the live-capture shot tab below, and not
 						// gated on shotMode/community policy at all - an SD card photo
 						// isn't tied to a specific community or running game, so it's
-						// always available, same as on web. This has to be a literal
-						// <input type="file"> the user taps directly, not a radio whose
-						// change handler calls .click() on a hidden input elsewhere -
-						// NetFront only honours user activation for opening the native
-						// file dialog on the element actually tapped, not one clicked
-						// programmatically from another element's event handler. It's
-						// the SAME input the shot tab below hands to
-						// cave.lls_setCaptureImage for a live capture - querying it by
-						// its data-shot-upload attribute doesn't care where in the DOM
-						// it physically sits.
-						<input
-							type="file"
-							name="shot"
-							data-shot-upload="1"
-							accept="image/*"
-							id="shot-file-label"
-							className="shot-picker-standalone"
-							title={T.str('new_post.pick_photo')}
-						/>
+						// always available, same as on web. The real <input type="file">
+						// sits on top (absolutely positioned, same size, opacity:0 - not
+						// display:none, which would remove it from hit-testing) over a
+						// plain styled span underneath - NetFront doesn't let CSS style a
+						// file input's own native chrome (background/border are ignored,
+						// confirmed on hardware), so the visible button is this label, but
+						// whatever the user actually taps is still the real input directly
+						// on top of it, satisfying the same "literal input, no programmatic
+						// .click() from elsewhere" requirement as before. It's the SAME
+						// input the shot tab below hands to cave.lls_setCaptureImage for a
+						// live capture - querying it by its data-shot-upload attribute
+						// doesn't care where in the DOM it physically sits.
+						<div className="shot-picker-standalone" id="shot-file-label">
+							<span className="shot-picker-standalone-label">
+								<T k="new_post.pick_photo" />
+							</span>
+							<input type="file" name="shot" data-shot-upload="1" accept="image/*" className="shot-file-input" />
+						</div>
 					)}
 				>
 					{props.shotMode !== 'block'

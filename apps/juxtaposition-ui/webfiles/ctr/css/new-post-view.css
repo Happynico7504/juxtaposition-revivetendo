@@ -48,30 +48,50 @@
     /* Not actually a ctab but acts like one - sits to the right of
        .spoiler-checkbox below (first float:right in DOM order ends up
        rightmost), since it's not tied to any tab. */
-    /* The real <input type=file> itself, not a label wrapping a hidden one -
-       it has to be the literal element the user taps for NetFront to treat
-       the tap as user activation and open the native file dialog. Styled as
-       a normal button (not constrained to a tiny fixed box, which risked
-       clipping/hiding whatever NetFront draws for it) so it reads as its own
-       clear action, separate from the body/painting tabs - picking a photo
-       here doesn't switch away from whichever of those is active, so it can
-       be combined with typed text. */
+    /* NetFront doesn't let CSS style a file input's own native chrome
+       (background/border are ignored, confirmed on hardware) and won't
+       respect a height/width on it either, so the visible button here is
+       actually .shot-picker-standalone-label, a plain span - the real
+       <input type=file> sits on top of it (absolute, same size, opacity: 0,
+       not display:none, so it stays hit-testable), meaning whatever the
+       user actually taps is still the literal input directly, same as a
+       label-wrapped hidden input would give, but without needing :has() or
+       relying on label click-forwarding. Picking a photo here doesn't
+       switch away from the body/painting tabs, so it reads as its own
+       action that can be combined with typed text. */
     .shot-picker-standalone {
+        position: relative;
+        display: inline-block;
         float: right;
         margin-right: 5px;
         vertical-align: middle;
         height: 30px;
+
+        .shot-file-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            margin: 0;
+        }
+    }
+    .shot-picker-standalone-label {
+        display: inline-block;
+        height: 30px;
+        line-height: 28px;
         padding: 0 8px;
         font-size: 11px;
         color: #f4e7f4;
+        white-space: nowrap;
 
         background: -webkit-gradient(linear, left top, left bottom, from(#3b1b3b), to(#5c2a5c)) 0 0;
         border: 1px solid gray;
         border-radius: 2px;
-
-        &.selected {
-            background: -webkit-gradient(linear, left top, left bottom, from(#bd6dbd), to(#b53cb5)) 0 0;
-        }
+    }
+    .shot-picker-standalone.selected .shot-picker-standalone-label {
+        background: -webkit-gradient(linear, left top, left bottom, from(#bd6dbd), to(#b53cb5)) 0 0;
     }
 
     /* Not actually a ctab but acts like one */
@@ -196,11 +216,10 @@
 
     /* Display: none makes it stop taking focus.. so instead just kinda hide it.
        This is for the original lls-driven capture input only - excluded here
-       is .shot-picker-standalone, the real user-facing SD card file input,
-       which needs to stay visible and actually tappable (pointer-events:none
-       and opacity:0 above would otherwise silently break it, and this
-       selector's specificity beats a plain class selector). */
-    input[type="file"]:not(.shot-picker-standalone) {
+       is .shot-file-input, the real user-facing SD card file input, which
+       needs pointer-events left alone (opacity:0/10px are fine either way,
+       it's already sized/positioned by .shot-picker-standalone above). */
+    input[type="file"]:not(.shot-file-input) {
         position: absolute;
         top: 0px;
         opacity: 0;
