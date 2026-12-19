@@ -181,8 +181,13 @@
         }
     }
 
-    /* Display: none makes it stop taking focus.. so instead just kinda hide it */
-    input[type="file"] {
+    /* Display: none makes it stop taking focus.. so instead just kinda hide it.
+       This is for the original lls-driven capture input only - excluded here
+       is .shot-picker-standalone, the real user-facing SD card file input,
+       which needs to stay visible and actually tappable (pointer-events:none
+       and opacity:0 above would otherwise silently break it, and this
+       selector's specificity beats a plain class selector). */
+    input[type="file"]:not(.shot-picker-standalone) {
         position: absolute;
         top: 0px;
         opacity: 0;
