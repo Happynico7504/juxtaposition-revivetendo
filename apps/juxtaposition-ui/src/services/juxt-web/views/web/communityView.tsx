@@ -20,7 +20,7 @@ export type CommunityViewProps = {
 	isUserFollowing: boolean;
 	hasSubCommunities: boolean;
 	feedType: number;
-	shotMode: CommunityShotMode;
+	fileShotMode: CommunityShotMode;
 	children?: ReactNode;
 };
 
@@ -157,7 +157,7 @@ export function WebCommunityView(props: CommunityViewProps): ReactNode {
 				name={community.name}
 				url="/posts/new"
 				show="community-page"
-				shotMode={props.shotMode}
+				fileShotMode={props.fileShotMode}
 			/>
 			<WebReportModalView />
 		</WebRoot>

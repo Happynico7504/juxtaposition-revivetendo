@@ -310,7 +310,8 @@ messagesRouter.get('/:message_id/create', async function (req, res) {
 		messagePid: partner.pid,
 		url: `/friend_messages/new`,
 		show: 'message-page',
-		shotMode: 'allow'
+		shotMode: 'allow',
+		fileShotMode: 'allow'
 	};
 	res.jsxForDirectory({
 		ctr: <CtrNewPostPage {...props} />,

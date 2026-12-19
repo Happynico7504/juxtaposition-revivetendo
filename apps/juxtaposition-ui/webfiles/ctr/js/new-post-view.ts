@@ -97,13 +97,11 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 	}
 	var shotMode = shot_tab.getAttribute('data-shot-mode')!;
 
-	// input type file
+	// input type file - also the SD card photo picker itself (see newPostView.tsx)
 	var shotUpload = page.querySelector('[data-shot-upload]') as HTMLInputElement;
 	// radios
 	var shots = page.querySelectorAll('[data-shot]') as NodeListOf<HTMLInputElement>;
 	var shotClear = page.querySelector('[data-shot-clear]') as HTMLInputElement;
-	var shotFile = page.querySelector('[data-shot-file]') as HTMLInputElement | null;
-	var shotFileLabel = page.querySelector('#shot-file-label') as HTMLElement | null;
 	// preview
 	var shotPreview = page.querySelector('[data-shot-preview]') as HTMLImageElement;
 
@@ -124,7 +122,12 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 		var lls = me.getAttribute('data-lls')!;
 
 		shotPreview.style.backgroundImage = `url(${cave.lls_getPath(lls)})`;
+		// Clear out any real SD-card pick sitting in shotUpload.value first -
+		// otherwise the submit-time click() below, now that lls is set again,
+		// would reopen the file dialog on top of a file that's still there.
+		shotUpload.value = '';
 		shotUpload.setAttribute('lls', lls);
+		shotUpload.classList.remove('selected');
 	}
 	shots.forEach(s => s.addEventListener('change', pickShot));
 
@@ -150,36 +153,30 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 		shotPreview.style.backgroundImage = '';
 		shotUpload.removeAttribute('lls');
 		shotUpload.value = '';
+		shotUpload.classList.remove('selected');
 	});
 
-	// SD card photo picker - a real <input type=file>, unlike top/bottom's
-	// lls-backed native screen capture shortcut.
-	if (shotFile) {
-		shotFile.addEventListener('change', () => {
-			shotPreview.style.backgroundImage = '';
-			shotUpload.removeAttribute('lls');
-			shotUpload.disabled = false;
-			shotUpload.click();
-		});
-
-		shotUpload.addEventListener('change', () => {
-			// Only reachable this way for a real SD-card pick - the lls-populate
-			// path above doesn't go through a user-facing dialog the same way,
-			// and a top/bottom pick already shows its own preview via pickShot
-			// before shotUpload itself ever changes.
-			if (!shotUpload.hasAttribute('lls') && shotUpload.files && shotUpload.files.length > 0) {
-				shotPreview.style.backgroundImage = `url(${URL.createObjectURL(shotUpload.files[0])})`;
-			}
-		});
-	}
-
-	if (shotFileLabel && shotFile) {
-		var shotTypeRadios = page.querySelectorAll('input[name="shot-type"]') as NodeListOf<HTMLInputElement>;
-		function syncFileLabelSelected(): void {
-			shotFileLabel!.classList.toggle('selected', shotFile!.checked);
+	// SD card photo picker - shotUpload is a real, always-tappable <input
+	// type=file> sitting right next to the spoiler checkbox (see
+	// newPostView.tsx), not a separate control whose handler calls .click()
+	// on it elsewhere - NetFront only opens the native file dialog from user
+	// activation on the element actually tapped. A 'change' here during
+	// normal editing can only come
+	// from that real dialog - the lls-populate path (pickShot above) never
+	// fires it, and the only other place shotUpload is click()ed is the
+	// submit handler below, by which point editing is already done.
+	shotUpload.addEventListener('change', () => {
+		if (!shotUpload.files || shotUpload.files.length === 0) {
+			return;
 		}
-		shotTypeRadios.forEach(r => r.addEventListener('change', syncFileLabelSelected));
-	}
+		shotUpload.removeAttribute('lls');
+		shotPreview.style.backgroundImage = `url(${URL.createObjectURL(shotUpload.files[0])})`;
+		shots.forEach((s) => {
+			s.checked = false;
+		});
+		shotClear.checked = false;
+		shotUpload.classList.add('selected');
+	});
 
 	// actually populate the images after page load (laggy)
 	function shot(e: Event): void {

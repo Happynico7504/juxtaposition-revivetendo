@@ -56,7 +56,13 @@ export type NewPostViewProps = {
 	// must provide messagePid OR community
 	messagePid?: number;
 	community?: Community;
-	shotMode: CommunityShotMode;
+	// Native live-capture availability (ctr/portal top/bottom screen capture) -
+	// requires a ParamPack match against the community's own game. Unused by
+	// web, which has no such capture at all.
+	shotMode?: CommunityShotMode;
+	// File-upload availability (ctr's SD card photo picker, web's screenshot
+	// picker) - the community's own policy only, no running-game match needed.
+	fileShotMode: CommunityShotMode;
 
 	// Error feedback
 	errorText?: string;
@@ -90,7 +96,7 @@ export function WebNewPostView(props: NewPostViewProps): ReactNode {
 								))}
 							</ul>
 						</div>
-						{props.shotMode !== 'block'
+						{props.fileShotMode !== 'block'
 							? (
 									<div className="screenshot-selector">
 										<label className="screenshot-picker-label" htmlFor="screenshot-file-input" data-sound="SE_WAVE_BALLOON_OPEN">

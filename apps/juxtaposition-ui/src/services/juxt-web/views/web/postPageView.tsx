@@ -17,7 +17,7 @@ export type PostPageViewProps = {
 	community: Community;
 	replies: Post[];
 	canPost: boolean;
-	shotMode: CommunityShotMode;
+	fileShotMode: CommunityShotMode;
 };
 
 function PostHead(props: PostPageViewProps): ReactNode {
@@ -104,7 +104,7 @@ export function WebPostPageView(props: PostPageViewProps): ReactNode {
 				pid={props.post.pid}
 				url={`/posts/${props.post.id}/new`}
 				show="post"
-				shotMode={props.shotMode}
+				fileShotMode={props.fileShotMode}
 			/>
 			<WebReportModalView />
 		</WebRoot>

@@ -97,7 +97,7 @@ export function WebMessageThreadView(props: MessageThreadViewProps): ReactNode {
 					<button id="header-post-button" className="header-button" data-module-hide="message-page" data-module-show="add-post-page" data-header="true" data-menu="true">+</button>
 					{props.messages.map(msg => <MessageThreadItem key={msg.id} message={msg} conversationId={props.conversation.id} />)}
 				</div>
-				<WebNewPostView id={props.conversation.id} name={otherUserName} url="/friend_messages/new" show="message-page" messagePid={props.otherUser.pid} shotMode="allow" />
+				<WebNewPostView id={props.conversation.id} name={otherUserName} url="/friend_messages/new" show="message-page" messagePid={props.otherUser.pid} fileShotMode="allow" />
 			</WebWrapper>
 			<WebReportModalView />
 		</WebRoot>

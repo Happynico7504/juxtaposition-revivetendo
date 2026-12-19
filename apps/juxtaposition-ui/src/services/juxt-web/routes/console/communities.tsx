@@ -20,7 +20,7 @@ import { CtrNewPostPage } from '@/services/juxt-web/views/ctr/newPostView';
 import { PortalNewPostPage } from '@/services/juxt-web/views/portal/newPostView';
 import { CtrSavedPostsPage } from '@/services/juxt-web/views/ctr/savedPostsView';
 import { CtrPostLaterPage } from '@/services/juxt-web/views/ctr/postLaterView';
-import { getShotMode, getShotModeForDirectory, isPostingAllowed } from '@/services/juxt-web/routes/permissions';
+import { getFileUploadShotMode, getShotMode, isPostingAllowed } from '@/services/juxt-web/routes/permissions';
 import { Community } from '@/models/communities';
 import { getAllFromList } from '@/api/helpers';
 import { WebSubCommunityView } from '@/services/juxt-web/views/web/subCommunityView';
@@ -154,6 +154,7 @@ communitiesRouter.get('/:communityID/create', async function (req, res) {
 	}
 
 	const shotMode = getShotMode(community, auth().paramPackData);
+	const fileShotMode = getFileUploadShotMode(community);
 
 	const props: NewPostViewProps = {
 		id: community.olive_community_id,
@@ -161,6 +162,7 @@ communitiesRouter.get('/:communityID/create', async function (req, res) {
 		url: `/posts/new`,
 		show: 'post',
 		shotMode,
+		fileShotMode,
 		community,
 		errorText: query['error-text']
 	};
@@ -218,7 +220,7 @@ communitiesRouter.get('/:communityID/:type', async function (req, res) {
 
 	const canPost = !!self && isPostingAllowed(community, self, null);
 	const isUserFollowing = !!self && self.content.followed_communities.includes(community.olive_community_id);
-	const shotMode = getShotModeForDirectory(req.directory, community, hasAuth() ? auth().paramPackData : null);
+	const fileShotMode = getFileUploadShotMode(community);
 
 	const { data: subCommunitiesList } = await req.api.communities.list({ category: 'sub', limit: 90, parent_id: community.olive_community_id });
 	const subCommunities = subCommunitiesList.items;
@@ -258,7 +260,7 @@ communitiesRouter.get('/:communityID/:type', async function (req, res) {
 		totalPosts: communityStats.totalPosts,
 		canPost,
 		isUserFollowing,
-		shotMode
+		fileShotMode
 	};
 	res.jsxForDirectory({
 		web: (

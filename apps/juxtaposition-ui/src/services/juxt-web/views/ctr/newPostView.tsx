@@ -29,16 +29,30 @@ export function CtrNewPostView(props: NewPostViewProps): ReactNode {
 				<input type="hidden" name="bmp" value="true" />
 				<CtrPostComposeFields
 					userPid={user.pid}
-					shotPicker={props.shotMode !== 'block'
+					shotPicker={props.fileShotMode !== 'block'
 						? (
 								// Not tab-gated like the live-capture shot tab below - an SD
 								// card photo isn't tied to a specific community or running
 								// game, so it shouldn't be hidden behind a tab the user has
-								// to go find first.
-								<label className="shot-picker-standalone" id="shot-file-label" title={T.str('new_post.pick_photo')}>
-									<input type="radio" name="shot-type" data-shot-file="1" />
-									SD
-								</label>
+								// to go find first. This has to be a literal <input
+								// type="file"> the user taps directly, not a radio whose change
+								// handler calls .click() on a hidden input elsewhere - NetFront
+								// only honours user activation for opening the native file
+								// dialog on the element actually tapped, not one clicked
+								// programmatically from another element's event handler. It's
+								// the SAME input the shot tab below hands to
+								// cave.lls_setCaptureImage for a live capture - querying it by
+								// its data-shot-upload attribute doesn't care where in the DOM
+								// it physically sits.
+								<input
+									type="file"
+									name="shot"
+									data-shot-upload="1"
+									accept="image/*"
+									id="shot-file-label"
+									className="shot-picker-standalone"
+									title={T.str('new_post.pick_photo')}
+								/>
 							)
 						: null}
 				>
@@ -55,8 +69,6 @@ export function CtrNewPostView(props: NewPostViewProps): ReactNode {
 											<input type="radio" name="shot-type" data-shot-clear="1" />
 										</div>
 									</div>
-
-									<input type="file" name="shot" data-shot-upload="1" disabled />
 								</CtrTabView>
 							)
 						: null }

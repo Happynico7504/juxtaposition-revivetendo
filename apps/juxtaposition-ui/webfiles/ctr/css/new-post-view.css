@@ -48,27 +48,21 @@
     /* Not actually a ctab but acts like one - sits to the right of
        .spoiler-checkbox below (first float:right in DOM order ends up
        rightmost), since it's not tied to any tab. */
+    /* The real <input type=file> itself, not a label wrapping a hidden one -
+       it has to be the literal element the user taps for NetFront to treat
+       the tap as user activation and open the native file dialog. */
     .shot-picker-standalone {
         float: right;
-        display: inline-block;
         width: 30px;
         height: 30px;
         margin-right: 5px;
         vertical-align: middle;
-        text-align: center;
-        line-height: 30px;
-        font-size: 11px;
-        color: #f4e7f4;
 
         background: -webkit-gradient(linear, left top, left bottom, from(#3b1b3b), to(#5c2a5c)) 0 0;
         border: 1px solid gray;
         border-bottom: 0;
         border-top-left-radius: 2px;
         border-top-right-radius: 2px;
-
-        input {
-            display: none;
-        }
 
         &.selected {
             background: -webkit-gradient(linear, left top, left bottom, from(#bd6dbd), to(#b53cb5)) 0 0;
