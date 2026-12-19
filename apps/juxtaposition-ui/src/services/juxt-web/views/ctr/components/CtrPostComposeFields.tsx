@@ -38,6 +38,12 @@ export type CtrPostComposeFieldsProps = {
 	// screenshot tab, which needs a specific community's shot permissions and so
 	// isn't always applicable (Post Later has no community context at all).
 	children?: ReactNode;
+	// Always-visible control rendered beside the spoiler checkbox, not gated
+	// behind any tab - e.g. the SD card photo picker, which (unlike the shot
+	// tab's own live game-screen capture) isn't tied to a specific community
+	// or running game, so it shouldn't be hidden inside a tab the user has to
+	// go find first.
+	shotPicker?: ReactNode;
 };
 
 // Shared by the normal compose form (newPostView) and Post Later (postLaterView) -
@@ -76,6 +82,7 @@ export function CtrPostComposeFields(props: CtrPostComposeFieldsProps): ReactNod
 					<img id="memo-img-input" src="" />
 					<input type="hidden" name="painting" />
 				</CtrTabView>
+				{props.shotPicker}
 				<div className="spoiler-checkbox">
 					<label htmlFor="cb-spoiler"><T k="new_post.spoiler_label" /></label>
 					<CtrCheckbox id="cb-spoiler" name="spoiler" value="true" sprite="sp-spoiler" />

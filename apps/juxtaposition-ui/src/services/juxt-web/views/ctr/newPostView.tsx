@@ -27,7 +27,21 @@ export function CtrNewPostView(props: NewPostViewProps): ReactNode {
 			<form method="post" action={props.url} id="posts-form" className="posts-form" data-is-own-title="1" data-is-identified="1" encType="multipart/form-data">
 				<input type="hidden" name="community_id" value={props.id} />
 				<input type="hidden" name="bmp" value="true" />
-				<CtrPostComposeFields userPid={user.pid}>
+				<CtrPostComposeFields
+					userPid={user.pid}
+					shotPicker={props.shotMode !== 'block'
+						? (
+								// Not tab-gated like the live-capture shot tab below - an SD
+								// card photo isn't tied to a specific community or running
+								// game, so it shouldn't be hidden behind a tab the user has
+								// to go find first.
+								<label className="shot-picker-standalone" id="shot-file-label" title={T.str('new_post.pick_photo')}>
+									<input type="radio" name="shot-type" data-shot-file="1" />
+									SD
+								</label>
+							)
+						: null}
+				>
 					{props.shotMode !== 'block'
 						? (
 								<CtrTabView name="_post_type" value="shot" sprite="sp-shot-input" data-shot-mode={props.shotMode}>
@@ -36,10 +50,6 @@ export function CtrNewPostView(props: NewPostViewProps): ReactNode {
 									<div className="shot-picker">
 										<input type="radio" name="shot-type" className="shot top" data-shot="1" data-lls="shot-top" />
 										<input type="radio" name="shot-type" className="shot btm" data-shot="0" data-lls="shot-btm" />
-										<label className="shot file" id="shot-file-label">
-											<input type="radio" name="shot-type" data-shot-file="1" />
-											<T k="new_post.pick_photo" />
-										</label>
 										<div id="shot-clear">
 											<div className="sprite sp-clear centred" />
 											<input type="radio" name="shot-type" data-shot-clear="1" />

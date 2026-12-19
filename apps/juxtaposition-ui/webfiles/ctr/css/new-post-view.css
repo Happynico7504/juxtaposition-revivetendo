@@ -45,6 +45,36 @@
         }
     }
 
+    /* Not actually a ctab but acts like one - sits to the right of
+       .spoiler-checkbox below (first float:right in DOM order ends up
+       rightmost), since it's not tied to any tab. */
+    .shot-picker-standalone {
+        float: right;
+        display: inline-block;
+        width: 30px;
+        height: 30px;
+        margin-right: 5px;
+        vertical-align: middle;
+        text-align: center;
+        line-height: 30px;
+        font-size: 11px;
+        color: #f4e7f4;
+
+        background: -webkit-gradient(linear, left top, left bottom, from(#3b1b3b), to(#5c2a5c)) 0 0;
+        border: 1px solid gray;
+        border-bottom: 0;
+        border-top-left-radius: 2px;
+        border-top-right-radius: 2px;
+
+        input {
+            display: none;
+        }
+
+        &.selected {
+            background: -webkit-gradient(linear, left top, left bottom, from(#bd6dbd), to(#b53cb5)) 0 0;
+        }
+    }
+
     /* Not actually a ctab but acts like one */
     .spoiler-checkbox {
         float: right;
@@ -145,31 +175,6 @@
             }
             &:checked {
                 border: 1px solid #b53cb5;
-            }
-        }
-
-        /* No live preview to show until a file is actually picked (unlike
-           .shot, whose own background-image IS the preview), and :checked
-           can't style a parent label without :has(), so new-post-view.ts
-           toggles this class directly on change. */
-        label.shot.file {
-            margin: auto;
-            border: 1px solid #f4e7f4;
-            border-radius: 2px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            color: #f4e7f4;
-            font-size: 9px;
-            line-height: 1.1;
-            height: 50px; /* 48 + border, matches .shot */
-            width: 66px;
-            &.selected {
-                border: 1px solid #b53cb5;
-            }
-            input {
-                display: none;
             }
         }
 
