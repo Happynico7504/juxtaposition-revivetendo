@@ -33,22 +33,24 @@ export function CtrNewPostView(props: NewPostViewProps): ReactNode {
 						// Not tab-gated like the live-capture shot tab below, and not
 						// gated on shotMode/community policy at all - an SD card photo
 						// isn't tied to a specific community or running game, so it's
-						// always available, same as on web. The real <input type="file">
-						// sits on top (absolutely positioned, same size, opacity:0 - not
-						// display:none, which would remove it from hit-testing) over a
-						// plain styled span underneath - NetFront doesn't let CSS style a
-						// file input's own native chrome (background/border are ignored,
-						// confirmed on hardware), so the visible button is this label, but
-						// whatever the user actually taps is still the real input directly
-						// on top of it, satisfying the same "literal input, no programmatic
-						// .click() from elsewhere" requirement as before. It's the SAME
-						// input the shot tab below hands to cave.lls_setCaptureImage for a
-						// live capture - querying it by its data-shot-upload attribute
-						// doesn't care where in the DOM it physically sits.
-						<div className="shot-picker-standalone" id="shot-file-label">
-							<span className="shot-picker-standalone-label">
-								<T k="new_post.pick_photo" />
-							</span>
+						// always available, same as on web. Sits beside the feeling
+						// selector above (free space there, and keeps it out of the
+						// already-tight tab-button row, where it previously pushed the
+						// spoiler checkbox down into the text box). The real <input
+						// type="file"> sits on top (absolutely positioned, same size,
+						// opacity:0 - not display:none, which would remove it from
+						// hit-testing) over a plain styled span underneath - NetFront
+						// doesn't let CSS style a file input's own native chrome
+						// (background/border are ignored, confirmed on hardware), so the
+						// visible button is this label, but whatever the user actually
+						// taps is still the real input directly on top of it, satisfying
+						// the same "literal input, no programmatic .click() from
+						// elsewhere" requirement as before. It's the SAME input the shot
+						// tab below hands to cave.lls_setCaptureImage for a live capture -
+						// querying it by its data-shot-upload attribute doesn't care
+						// where in the DOM it physically sits.
+						<div className="shot-picker-standalone" id="shot-file-label" title={T.str('new_post.pick_photo')}>
+							<span className="shot-picker-standalone-label">SD</span>
 							<input type="file" name="shot" data-shot-upload="1" accept="image/*" className="shot-file-input" />
 						</div>
 					)}

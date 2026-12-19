@@ -38,11 +38,13 @@ export type CtrPostComposeFieldsProps = {
 	// screenshot tab, which needs a specific community's shot permissions and so
 	// isn't always applicable (Post Later has no community context at all).
 	children?: ReactNode;
-	// Always-visible control rendered beside the spoiler checkbox, not gated
-	// behind any tab - e.g. the SD card photo picker, which (unlike the shot
-	// tab's own live game-screen capture) isn't tied to a specific community
-	// or running game, so it shouldn't be hidden inside a tab the user has to
-	// go find first.
+	// Always-visible control rendered to the right of the feeling selector,
+	// in the free space next to it - e.g. the SD card photo picker, which
+	// (unlike the shot tab's own live game-screen capture) isn't tied to a
+	// specific community or running game and isn't part of the
+	// body/painting tab group, so it shouldn't be hidden inside a tab or
+	// squeezed into the already-tight tab-button row (where it previously
+	// pushed the spoiler checkbox down into the text box).
 	shotPicker?: ReactNode;
 };
 
@@ -66,6 +68,7 @@ export function CtrPostComposeFields(props: CtrPostComposeFieldsProps): ReactNod
 						/>
 					))}
 				</menu>
+				{props.shotPicker}
 			</div>
 			<CtrTabsView>
 				<CtrTabView name="_post_type" value="body" sprite="sp-text-input" default>
@@ -82,7 +85,6 @@ export function CtrPostComposeFields(props: CtrPostComposeFieldsProps): ReactNod
 					<img id="memo-img-input" src="" />
 					<input type="hidden" name="painting" />
 				</CtrTabView>
-				{props.shotPicker}
 				<div className="spoiler-checkbox">
 					<label htmlFor="cb-spoiler"><T k="new_post.spoiler_label" /></label>
 					<CtrCheckbox id="cb-spoiler" name="spoiler" value="true" sprite="sp-spoiler" />

@@ -45,55 +45,6 @@
         }
     }
 
-    /* Not actually a ctab but acts like one - sits to the right of
-       .spoiler-checkbox below (first float:right in DOM order ends up
-       rightmost), since it's not tied to any tab. */
-    /* NetFront doesn't let CSS style a file input's own native chrome
-       (background/border are ignored, confirmed on hardware) and won't
-       respect a height/width on it either, so the visible button here is
-       actually .shot-picker-standalone-label, a plain span - the real
-       <input type=file> sits on top of it (absolute, same size, opacity: 0,
-       not display:none, so it stays hit-testable), meaning whatever the
-       user actually taps is still the literal input directly, same as a
-       label-wrapped hidden input would give, but without needing :has() or
-       relying on label click-forwarding. Picking a photo here doesn't
-       switch away from the body/painting tabs, so it reads as its own
-       action that can be combined with typed text. */
-    .shot-picker-standalone {
-        position: relative;
-        display: inline-block;
-        float: right;
-        margin-right: 5px;
-        vertical-align: middle;
-        height: 30px;
-
-        .shot-file-input {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0;
-            margin: 0;
-        }
-    }
-    .shot-picker-standalone-label {
-        display: inline-block;
-        height: 30px;
-        line-height: 28px;
-        padding: 0 8px;
-        font-size: 11px;
-        color: #f4e7f4;
-        white-space: nowrap;
-
-        background: -webkit-gradient(linear, left top, left bottom, from(#3b1b3b), to(#5c2a5c)) 0 0;
-        border: 1px solid gray;
-        border-radius: 2px;
-    }
-    .shot-picker-standalone.selected .shot-picker-standalone-label {
-        background: -webkit-gradient(linear, left top, left bottom, from(#bd6dbd), to(#b53cb5)) 0 0;
-    }
-
     /* Not actually a ctab but acts like one */
     .spoiler-checkbox {
         float: right;
@@ -278,5 +229,53 @@
 
             margin: 3px;
         }
+    }
+
+    /* The SD card photo picker - sits in the free space to the right of
+       .buttons above (256px content box, 300px container). NetFront
+       doesn't let CSS style a file input's own native chrome
+       (background/border are ignored, confirmed on hardware) and won't
+       respect a height/width on it either, so the visible button here is
+       actually .shot-picker-standalone-label, a plain span - the real
+       <input type=file> sits on top of it (absolute, same size, opacity: 0,
+       not display:none, so it stays hit-testable), meaning whatever the
+       user actually taps is still the literal input directly, same as a
+       label-wrapped hidden input would give, but without needing :has() or
+       relying on label click-forwarding. Not part of the body/painting tab
+       group below, so picking a photo here doesn't switch away from either
+       of those - it can be combined with typed text. */
+    .shot-picker-standalone {
+        position: relative;
+        width: 34px;
+        height: 35px;
+        margin-left: 5px;
+
+        .shot-file-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            margin: 0;
+        }
+    }
+    .shot-picker-standalone-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        font-size: 9px;
+        line-height: 1.1;
+        text-align: center;
+        color: #f4e7f4;
+
+        border: 1px solid gray;
+        border-radius: 2px;
+        background: -webkit-gradient(linear, left top, left bottom, from(#3b1b3b), to(#5c2a5c)) 0 0;
+    }
+    .shot-picker-standalone.selected .shot-picker-standalone-label {
+        background: -webkit-gradient(linear, left top, left bottom, from(#bd6dbd), to(#b53cb5)) 0 0;
     }
 }
