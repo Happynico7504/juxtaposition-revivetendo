@@ -7,7 +7,6 @@ import { useUrl } from '@/services/juxt-web/views/common/hooks/useUrl';
 import { T } from '@/services/juxt-web/views/common/components/T';
 import type { ReactNode } from 'react';
 import type { GetUserDataResponse } from '@pretendonetwork/grpc/account/get_user_data_rpc';
-import type { CommunityShotMode } from '@/models/communities';
 import type { Community, Post, SelfContent } from '@/api/generated';
 
 export type PostPageViewProps = {
@@ -17,7 +16,6 @@ export type PostPageViewProps = {
 	community: Community;
 	replies: Post[];
 	canPost: boolean;
-	fileShotMode: CommunityShotMode;
 };
 
 function PostHead(props: PostPageViewProps): ReactNode {
@@ -104,7 +102,6 @@ export function WebPostPageView(props: PostPageViewProps): ReactNode {
 				pid={props.post.pid}
 				url={`/posts/${props.post.id}/new`}
 				show="post"
-				fileShotMode={props.fileShotMode}
 			/>
 			<WebReportModalView />
 		</WebRoot>

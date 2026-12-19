@@ -10,7 +10,6 @@ import { WebInfobox, WebInfoboxButton, WebInfoboxButtons, WebInfoboxFollowButton
 import { useUser } from '@/services/juxt-web/views/common/hooks/useUser';
 import { WebCommunityIcon } from '@/services/juxt-web/views/web/components/ui/WebCommunityIcon';
 import type { ReactNode } from 'react';
-import type { CommunityShotMode } from '@/models/communities';
 import type { Community } from '@/api/generated';
 
 export type CommunityViewProps = {
@@ -20,7 +19,6 @@ export type CommunityViewProps = {
 	isUserFollowing: boolean;
 	hasSubCommunities: boolean;
 	feedType: number;
-	fileShotMode: CommunityShotMode;
 	children?: ReactNode;
 };
 
@@ -157,7 +155,6 @@ export function WebCommunityView(props: CommunityViewProps): ReactNode {
 				name={community.name}
 				url="/posts/new"
 				show="community-page"
-				fileShotMode={props.fileShotMode}
 			/>
 			<WebReportModalView />
 		</WebRoot>

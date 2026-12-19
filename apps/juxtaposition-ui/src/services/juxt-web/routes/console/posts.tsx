@@ -18,7 +18,7 @@ import { CtrNewPostPage } from '@/services/juxt-web/views/ctr/newPostView';
 import { PortalNewPostPage } from '@/services/juxt-web/views/portal/newPostView';
 import { PortalReportPostPage } from '@/services/juxt-web/views/portal/reportPostView';
 import { CtrReportPostPage } from '@/services/juxt-web/views/ctr/reportPostView';
-import { getFileUploadShotMode, getShotMode, isPostingAllowed } from '@/services/juxt-web/routes/permissions';
+import { getShotMode, isPostingAllowed } from '@/services/juxt-web/routes/permissions';
 import { AutomodRule } from '@/models/automodRules';
 import type { Request, Response } from 'express';
 import type { PaintingUrls } from '@/images';
@@ -164,7 +164,6 @@ postsRouter.get('/:post_id', async function (req, res) {
 	const replies = (await req.api.posts.list({ parent_id: post.id, include_replies: 'true', sort: 'oldest', limit: 500 }))?.data.items ?? [];
 	const postPNID = await getUserAccountData(post.pid);
 	const canPost = !!self && isPostingAllowed(community, self, post);
-	const fileShotMode = getFileUploadShotMode(community);
 
 	const props: PostPageViewProps = {
 		community,
@@ -172,7 +171,6 @@ postsRouter.get('/:post_id', async function (req, res) {
 		postPNID,
 		replies,
 		canPost,
-		fileShotMode,
 		userContent: self?.content ?? null
 	};
 	res.jsxForDirectory({
@@ -236,7 +234,6 @@ postsRouter.get('/:post_id/create', async function (req, res) {
 	}
 
 	const shotMode = getShotMode(community, auth().paramPackData);
-	const fileShotMode = getFileUploadShotMode(community);
 
 	const props: NewPostViewProps = {
 		id: parent.community_id,
@@ -244,7 +241,6 @@ postsRouter.get('/:post_id/create', async function (req, res) {
 		url: `/posts/${parent.id}/new`,
 		show: 'post',
 		shotMode,
-		fileShotMode,
 		community,
 		errorText: query['error-text']
 	};
@@ -383,8 +379,7 @@ async function newPost(req: Request, res: Response): Promise<void> {
 		}
 	}
 	let screenshots = null;
-	if ((body.screenshot || files.shot.length === 1) &&
-		getFileUploadShotMode(community) !== 'block') {
+	if (body.screenshot || files.shot.length === 1) {
 		screenshots = await uploadScreenshot({
 			buffer: files.shot[0]?.buffer,
 			blob: body.screenshot,

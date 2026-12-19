@@ -58,11 +58,10 @@ export type NewPostViewProps = {
 	community?: Community;
 	// Native live-capture availability (ctr/portal top/bottom screen capture) -
 	// requires a ParamPack match against the community's own game. Unused by
-	// web, which has no such capture at all.
+	// web, which has no such capture at all. The file/SD-card picker isn't
+	// gated by this at all - it's always available, independent of the
+	// running game or community policy.
 	shotMode?: CommunityShotMode;
-	// File-upload availability (ctr's SD card photo picker, web's screenshot
-	// picker) - the community's own policy only, no running-game match needed.
-	fileShotMode: CommunityShotMode;
 
 	// Error feedback
 	errorText?: string;
@@ -96,29 +95,25 @@ export function WebNewPostView(props: NewPostViewProps): ReactNode {
 								))}
 							</ul>
 						</div>
-						{props.fileShotMode !== 'block'
-							? (
-									<div className="screenshot-selector">
-										<label className="screenshot-picker-label" htmlFor="screenshot-file-input" data-sound="SE_WAVE_BALLOON_OPEN">
-											<img id="screenshot-preview" className="screenshot-preview-image" src="" style={{ display: 'none' }} />
-											<span id="screenshot-picker-icon" className="screenshot-picker-icon">
-												<WebUIIcon name="camera" title={T.str('new_post.add_screenshot')} />
-											</span>
-											<input id="screenshot-file-input" type="file" accept="image/*" style={{ display: 'none' }} evt-change="onScreenshotFileChosen(this)" />
-										</label>
-										<button
-											type="button"
-											id="screenshot-clear-button"
-											className="screenshot-clear-button"
-											style={{ display: 'none' }}
-											evt-click="clearScreenshot()"
-										>
-											<T k="new_post.remove_screenshot" />
-										</button>
-										<input id="screenshot-value" type="hidden" name="screenshot" value="" />
-									</div>
-								)
-							: null}
+						<div className="screenshot-selector">
+							<label className="screenshot-picker-label" htmlFor="screenshot-file-input" data-sound="SE_WAVE_BALLOON_OPEN">
+								<img id="screenshot-preview" className="screenshot-preview-image" src="" style={{ display: 'none' }} />
+								<span id="screenshot-picker-icon" className="screenshot-picker-icon">
+									<WebUIIcon name="camera" title={T.str('new_post.add_screenshot')} />
+								</span>
+								<input id="screenshot-file-input" type="file" accept="image/*" style={{ display: 'none' }} evt-change="onScreenshotFileChosen(this)" />
+							</label>
+							<button
+								type="button"
+								id="screenshot-clear-button"
+								className="screenshot-clear-button"
+								style={{ display: 'none' }}
+								evt-click="clearScreenshot()"
+							>
+								<T k="new_post.remove_screenshot" />
+							</button>
+							<input id="screenshot-value" type="hidden" name="screenshot" value="" />
+						</div>
 						<div className="textarea-container textarea-with-menu active-text">
 							<menu className="textarea-menu">
 								<li className="textarea-menu-text">

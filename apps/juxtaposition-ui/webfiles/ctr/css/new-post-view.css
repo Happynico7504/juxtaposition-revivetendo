@@ -50,23 +50,15 @@
        rightmost), since it's not tied to any tab. */
     /* The real <input type=file> itself, not a label wrapping a hidden one -
        it has to be the literal element the user taps for NetFront to treat
-       the tap as user activation and open the native file dialog. */
+       the tap as user activation and open the native file dialog. Left
+       unsized (no forced width/height) so NetFront renders its own native
+       control at whatever size it normally does - a confirmed-working plain
+       <input type=file> was the baseline here, and constraining it to a
+       small fixed box risked clipping/hiding whatever NetFront draws. */
     .shot-picker-standalone {
         float: right;
-        width: 30px;
-        height: 30px;
         margin-right: 5px;
         vertical-align: middle;
-
-        background: -webkit-gradient(linear, left top, left bottom, from(#3b1b3b), to(#5c2a5c)) 0 0;
-        border: 1px solid gray;
-        border-bottom: 0;
-        border-top-left-radius: 2px;
-        border-top-right-radius: 2px;
-
-        &.selected {
-            background: -webkit-gradient(linear, left top, left bottom, from(#bd6dbd), to(#b53cb5)) 0 0;
-        }
     }
 
     /* Not actually a ctab but acts like one */
