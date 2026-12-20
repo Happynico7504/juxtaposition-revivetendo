@@ -272,26 +272,27 @@
     color: #e9c7e9;
 }
 
-/* Row of already-uploaded thumbnails, below the text/shot tabs - no
+/* Stack of already-uploaded photos, below the text/shot tabs - no
    popup/dialog at all (confirmed rendering poorly on this hardware's
-   WebKit build), just plain inline images styled the same way the
-   existing top/bottom shot thumbnails right above are (border, .selected
-   state), always part of the page's normal flow. */
+   WebKit build), just plain block images, always part of the page's
+   normal flow. Full page-width (not a row of tiny thumbnails) so each
+   one is both visible and an easy tap target on the 3DS's small,
+   none-too-precise touchscreen. */
 .library-photo-picker-grid {
     width: 300px;
     margin: 4px auto 0;
-    font-size: 0; /* collapse whitespace between inline images */
 }
 
 .library-photo-picker-thumb {
-    display: inline-block;
-    width: 48px;
-    height: 48px;
-    margin: 2px;
+    display: block;
+    width: 300px;
+    height: 160px;
+    margin: 0 0 4px;
     object-fit: cover;
+    cursor: pointer;
     border: 1px solid #f4e7f4;
     border-radius: 2px;
     &.selected {
-        border: 1px solid #b53cb5;
+        border: 2px solid #b53cb5;
     }
 }
