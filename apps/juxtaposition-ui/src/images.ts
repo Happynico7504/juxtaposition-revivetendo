@@ -224,6 +224,31 @@ export function processJpgScreenshot(painting: Buffer): Screenshot | null {
 	return ImageMagick.read(painting, 'JPG', processScreenshot);
 }
 
+// Cover-crops an arbitrary JPEG to exactly one of validResolutions above,
+// server-side - used for a 3DS user's uploaded library photo (see
+// libraryPhotos.ts), which can be any aspect ratio. This used to happen
+// client-side via <canvas>, mirroring web's own onScreenshotFileChosen,
+// but canvas.toDataURL turned out to not be supported at all on the 3DS's
+// OLV webview (confirmed on hardware: it always returns the bare "data:,"
+// stub, for every format) - so this does the same cover-crop ImageMagick
+// already does for thumb/big below, just as the main image this time.
+export function cropLibraryPhotoToScreenshot(photoJpeg: Buffer, width: number, height: number): Buffer {
+	return ImageMagick.read(photoJpeg, 'JPG', (image) => {
+		const targetAspect = width / height;
+		const srcAspect = image.width / image.height;
+		if (srcAspect > targetAspect) {
+			image.crop(Math.round(image.height * targetAspect), image.height, Gravity.Center);
+		} else {
+			image.crop(image.width, Math.round(image.width / targetAspect), Gravity.Center);
+		}
+		image.resetPage();
+		image.filterType = FilterType.Lanczos2;
+		image.resize(width, height);
+		image.strip();
+		return image.write('JPEG', Buffer.from);
+	});
+}
+
 export type ScreenshotUrls = {
 	full: string;
 	fullLength: number;

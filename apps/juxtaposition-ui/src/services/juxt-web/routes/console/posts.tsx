@@ -4,7 +4,7 @@ import multer from 'multer';
 import { z } from 'zod';
 import { config } from '@/config';
 import { database } from '@/database';
-import { uploadPainting, uploadScreenshot } from '@/images';
+import { cropLibraryPhotoToScreenshot, uploadPainting, uploadScreenshot } from '@/images';
 import { logger } from '@/logger';
 import { POST } from '@/models/post';
 import { REPORT } from '@/models/report';
@@ -19,7 +19,7 @@ import { PortalNewPostPage } from '@/services/juxt-web/views/portal/newPostView'
 import { PortalReportPostPage } from '@/services/juxt-web/views/portal/reportPostView';
 import { CtrReportPostPage } from '@/services/juxt-web/views/ctr/reportPostView';
 import { getShotMode, isPostingAllowed } from '@/services/juxt-web/routes/permissions';
-import { fetchLibraryPhotos } from '@/services/juxt-web/libraryPhotos';
+import { fetchLibraryPhotoBytes, fetchLibraryPhotos } from '@/services/juxt-web/libraryPhotos';
 import { AutomodRule } from '@/models/automodRules';
 import type { Request, Response } from 'express';
 import type { PaintingUrls } from '@/images';
@@ -359,6 +359,7 @@ async function newPost(req: Request, res: Response): Promise<void> {
 			body: z.string().default(''),
 			painting: z.string().default(''),
 			screenshot: z.string().default(''),
+			library_photo_id: z.string().default(''),
 			community_id: z.string(),
 			_post_type: z.string(),
 			bmp: z.stringbool().default(false),
@@ -389,7 +390,7 @@ async function newPost(req: Request, res: Response): Promise<void> {
 			}
 		}
 	}
-	if (params.post_id && (body.body === '' && body.painting === '' && body.screenshot === '' && files.shot.length == 0)) {
+	if (params.post_id && (body.body === '' && body.painting === '' && body.screenshot === '' && body.library_photo_id === '' && files.shot.length == 0)) {
 		res.status(422);
 		return res.redirect('/posts/' + req.params.post_id.toString());
 	}
@@ -423,7 +424,24 @@ async function newPost(req: Request, res: Response): Promise<void> {
 		}
 	}
 	let screenshots = null;
-	if (body.screenshot || files.shot.length === 1) {
+	if (body.library_photo_id) {
+		// The 3DS's OLV webview can't crop/encode this client-side at all
+		// (confirmed on hardware: canvas.toDataURL is a no-op stub there,
+		// for every format) - so the picked photo's raw bytes are fetched
+		// and cover-cropped to the same resolution web's own canvas crop
+		// targets, here instead.
+		const photoBuf = await fetchLibraryPhotoBytes(auth().pid, body.library_photo_id);
+		const cropped = photoBuf ? cropLibraryPhotoToScreenshot(photoBuf, 1280, 720) : null;
+		screenshots = cropped ? await uploadScreenshot({ buffer: cropped, blob: '', pid: auth().pid, postId }) : null;
+		if (screenshots === null) {
+			res.status(422);
+			res.renderError({
+				code: 422,
+				message: 'Upload failed. Please try again later.'
+			});
+			return;
+		}
+	} else if (body.screenshot || files.shot.length === 1) {
 		screenshots = await uploadScreenshot({
 			buffer: files.shot[0]?.buffer,
 			blob: body.screenshot,

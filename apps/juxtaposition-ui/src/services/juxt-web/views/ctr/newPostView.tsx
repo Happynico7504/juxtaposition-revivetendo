@@ -50,8 +50,8 @@ export function CtrNewPostView(props: NewPostViewProps): ReactNode {
 							/>
 							<input
 								type="hidden"
-								name="screenshot"
-								data-library-photo-blob="1"
+								name="library_photo_id"
+								data-library-photo-id="1"
 							/>
 						</>
 					)}

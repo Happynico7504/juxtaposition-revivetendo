@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { logger } from '@/logger';
 
 // Shared by every route that renders the CTR new-post view (communities,
@@ -22,5 +23,22 @@ export async function fetchLibraryPhotos(pid: number): Promise<LibraryPhoto[]> {
 	} catch (e) {
 		logger.error(e, 'library-photos: account-proxy unreachable');
 		return [];
+	}
+}
+
+// Used when a post picks one of these photos (see posts.tsx's newPost) -
+// fetches the raw JPEG bytes so they can be cropped server-side (see
+// cropLibraryPhotoToScreenshot in images.ts). Only the owning pid's own
+// photos are ever reachable here; account-proxy itself enforces that.
+export async function fetchLibraryPhotoBytes(pid: number, id: string): Promise<Buffer | null> {
+	try {
+		const upstream = await fetch(`${ACCOUNT_PROXY_INTERNAL}/${id}/full?pid=${pid}`);
+		if (!upstream.ok) {
+			return null;
+		}
+		return Buffer.from(await upstream.arrayBuffer());
+	} catch (e) {
+		logger.error(e, 'library-photos: account-proxy unreachable');
+		return null;
 	}
 }

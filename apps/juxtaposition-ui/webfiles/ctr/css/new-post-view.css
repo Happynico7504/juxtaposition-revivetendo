@@ -286,6 +286,11 @@
 .library-photo-picker-grid {
     width: 300px;
     margin: 4px auto 0;
+    /* Same pink as each tile's own background-color below, extended
+       across the whole stack - otherwise the 4px gaps between tiles (and
+       the margin above the first one) show the page's base render color
+       (blue on this hardware) instead. */
+    background-color: #6e326e;
 }
 
 .library-photo-picker-thumb {

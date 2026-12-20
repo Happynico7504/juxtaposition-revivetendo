@@ -89,109 +89,39 @@ function initSavedPostPreload(page: Element, memo_image: HTMLImageElement, memo_
 	});
 }
 
-var LIBRARY_PHOTO_WIDTH = 1280;
-var LIBRARY_PHOTO_HEIGHT = 720;
-
-// Cover-crops an already-loaded <img> to exactly 1280x720 and returns a
-// base64 JPEG blob (no data: prefix) - mirrors web.js's
-// onScreenshotFileChosen exactly, since that's what the server's
-// validResolutions check in images.ts actually validates against.
-function cropLibraryPhotoToScreenshotBlob(img: HTMLImageElement): string {
-	var canvas = document.createElement('canvas');
-	canvas.width = LIBRARY_PHOTO_WIDTH;
-	canvas.height = LIBRARY_PHOTO_HEIGHT;
-	var ctx = canvas.getContext('2d')!;
-
-	var targetAspect = LIBRARY_PHOTO_WIDTH / LIBRARY_PHOTO_HEIGHT;
-	var srcAspect = img.naturalWidth / img.naturalHeight;
-	var sx = 0;
-	var sy = 0;
-	var sw = img.naturalWidth;
-	var sh = img.naturalHeight;
-	if (srcAspect > targetAspect) {
-		sw = sh * targetAspect;
-		sx = (img.naturalWidth - sw) / 2;
-	} else {
-		sh = sw / targetAspect;
-		sy = (img.naturalHeight - sh) / 2;
-	}
-	ctx.drawImage(img, sx, sy, sw, sh, 0, 0, LIBRARY_PHOTO_WIDTH, LIBRARY_PHOTO_HEIGHT);
-
-	var dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-	// TEMPORARY debug - blobLen came back 0, meaning dataUrl was already
-	// empty (or just "data:,") before the substring even ran. See what
-	// toDataURL actually returned, and whether PNG export (no quality
-	// arg, much more commonly supported in constrained canvas
-	// implementations) fares any better, to tell apart "JPEG export
-	// unsupported" from "canvas export unsupported at all here".
-	var pngDataUrl = canvas.toDataURL('image/png');
-	cave.dialog_oneButton(
-		'Debug',
-		'jpgLen=' + dataUrl.length + ' jpgHead=' + dataUrl.substring(0, 24)
-			+ ' pngLen=' + pngDataUrl.length + ' pngHead=' + pngDataUrl.substring(0, 24),
-		'OK'
-	);
-	return dataUrl.substring(dataUrl.indexOf(',') + 1);
-}
-
 // Always-visible stack of already-uploaded photos, below the text/shot
 // tabs - a popup/modal rendered poorly on this hardware's WebKit build
 // (confirmed), so there's no open/close step at all, just a normal part
 // of the page's own flow.
 //
 // Each one is a real <button>, already rendered server-side (see
-// newPostView.tsx), not created here - a click listener on a bare
-// <img>, and later a radio input appended by client JS, and even a
-// radio input rendered server-side, all failed to be tappable or
-// D-pad-reachable on this hardware in turn (confirmed on hardware,
-// three times). A plain <button> is, same as the SD-card picker's own
-// standalone button used to be. This just wires up the 'click' listener
-// on what's already there, and tracks the selected one with a plain
-// class (buttons have no native checked state like the radios above).
-// TEMPORARY: on-hardware diagnostics for why taps still don't do
-// anything. The real console has no visible console/devtools at all
-// (debug.global.js is only served to non-console browsers), so the
-// only way to see what's actually happening here is a native dialog -
-// remove these cave.dialog_oneButton calls once this is root-caused.
-function initLibraryPhotoGrid(page: Element, onPick: (blob: string, previewUrl: string, thumb: HTMLButtonElement) => void): void {
+// newPostView.tsx) - a click listener on a bare <img>, and later a
+// radio input, both failed to be tappable or D-pad-reachable on this
+// hardware; a plain <button> is (confirmed on hardware). This just
+// wires up the 'click' listener on what's already there, and tracks
+// the selected one with a plain class (buttons have no native checked
+// state like the top/bottom shot radios do).
+//
+// Picking one only ever hands back its id, not any cropped image data -
+// cropping/encoding this to a valid screenshot resolution used to
+// happen client-side via <canvas>, mirroring web's own
+// onScreenshotFileChosen, but canvas.toDataURL turned out to be a
+// no-op stub on this hardware for every format (confirmed on hardware).
+// That crop now happens server-side instead (see
+// cropLibraryPhotoToScreenshot in images.ts, called from posts.tsx's
+// newPost) - this just needs to get the id there.
+function initLibraryPhotoGrid(page: Element, onPick: (id: number, thumb: HTMLButtonElement) => void): void {
 	var grid = page.querySelector('[data-library-photo-picker-grid]') as HTMLElement | null;
 	if (!grid) {
 		return;
 	}
-	try {
-		var thumbs = grid.querySelectorAll('.library-photo-picker-thumb') as NodeListOf<HTMLButtonElement>;
-		var wired = 0;
-		thumbs.forEach((thumb) => {
-			var id = parseInt(thumb.getAttribute('data-photo-id')!, 10);
-			thumb.addEventListener('click', () => {
-				cave.dialog_oneButton('Debug', 'tapped id=' + id, 'OK');
-				pickPhoto(id, thumb);
-			});
-			wired++;
+	var thumbs = grid.querySelectorAll('.library-photo-picker-thumb') as NodeListOf<HTMLButtonElement>;
+	thumbs.forEach((thumb) => {
+		var id = parseInt(thumb.getAttribute('data-photo-id')!, 10);
+		thumb.addEventListener('click', () => {
+			onPick(id, thumb);
 		});
-		if (wired === 0) {
-			cave.dialog_oneButton('Debug', 'grid found, 0 thumbs matched .library-photo-picker-thumb', 'OK');
-		}
-	} catch (e) {
-		cave.dialog_oneButton('Debug error', 'init: ' + String(e), 'OK');
-	}
-
-	function pickPhoto(id: number, thumb: HTMLButtonElement): void {
-		var full = new Image();
-		full.onload = function () {
-			try {
-				var blob = cropLibraryPhotoToScreenshotBlob(full);
-				onPick(blob, 'data:image/jpeg;base64,' + blob, thumb);
-				cave.dialog_oneButton('Debug', 'pick ok id=' + id + ' blobLen=' + blob.length, 'OK');
-			} catch (e) {
-				cave.dialog_oneButton('Debug error', 'crop/pick id=' + id + ': ' + String(e), 'OK');
-			}
-		};
-		full.onerror = function () {
-			cave.dialog_oneButton('Debug error', 'full image load failed id=' + id, 'OK');
-		};
-		full.src = '/posts/library-photos/' + id + '/full';
-	}
+	});
 }
 
 function initScreenshotControl(page: Element, ctab: Element): void {
@@ -208,27 +138,26 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 	// photo goes through this plain thumbnail row instead. shotUpload
 	// stays a real but hidden file input, kept only for the submit-time
 	// lls-populate path below (live top/bottom captures).
-	// libraryPhotoBlob is a hidden field carrying the picked photo's
-	// already-cropped JPEG, read by the existing body.screenshot path
-	// server-side (same as web's own upload picker) - no server changes
-	// needed for the actual post submission.
+	// libraryPhotoId is a hidden field carrying the picked photo's id,
+	// read by posts.tsx's newPost - the actual crop/encode now happens
+	// server-side (see initLibraryPhotoGrid's own doc comment above).
 	var shotUpload = page.querySelector('[data-shot-upload]') as HTMLInputElement | null;
 	var shotPreview = page.querySelector('[data-shot-preview]') as HTMLImageElement | null;
-	var libraryPhotoBlob = page.querySelector('[data-library-photo-blob]') as HTMLInputElement | null;
+	var libraryPhotoId = page.querySelector('[data-library-photo-id]') as HTMLInputElement | null;
 	var libraryPhotoSelected: HTMLButtonElement | null = null;
 	function clearLibraryPhotoSelection(): void {
 		libraryPhotoSelected?.classList.remove('selected');
 		libraryPhotoSelected = null;
-		if (libraryPhotoBlob) {
-			libraryPhotoBlob.value = '';
+		if (libraryPhotoId) {
+			libraryPhotoId.value = '';
 		}
 	}
-	initLibraryPhotoGrid(page, (blob, previewUrl, thumb) => {
-		libraryPhotoBlob!.value = blob;
+	initLibraryPhotoGrid(page, (id, thumb) => {
+		libraryPhotoId!.value = String(id);
 		shotUpload!.value = '';
 		shotUpload!.removeAttribute('lls');
 		if (shotPreview) {
-			shotPreview.style.backgroundImage = `url(${previewUrl})`;
+			shotPreview.style.backgroundImage = `url(/posts/library-photos/${id}/thumb)`;
 		}
 		shots.forEach((s) => {
 			s.checked = false;
