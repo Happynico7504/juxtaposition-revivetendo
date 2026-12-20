@@ -1,5 +1,6 @@
 import { ctabOnShown } from './controls/ctabs';
 import { LOAD_ON_COMPOSE_KEY, PENDING_UPLOAD_KEY, readSavedPost } from './saved-posts';
+import { GET } from './xhr';
 
 export function initNewPostView(): void {
 	var page = document.querySelector('#add-post-page');
@@ -137,23 +138,28 @@ function initLibraryPhotoGrid(page: Element, onPick: (blob: string, previewUrl: 
 		return;
 	}
 
-	fetch('/posts/library-photos')
-		.then((r) => r.json())
-		.then((photos: LibraryPhoto[]) => {
-			photos.forEach((p) => {
-				var thumb = document.createElement('img');
-				thumb.className = 'library-photo-picker-thumb';
-				thumb.src = '/posts/library-photos/' + p.id + '/thumb';
-				thumb.addEventListener('click', () => {
-					pickPhoto(p.id, thumb);
-				});
-				grid!.appendChild(thumb);
+	// fetch() isn't available on this hardware's WebKit build (confirmed -
+	// it threw synchronously and took the rest of the page's scripts down
+	// with it, including the navbar). Every other network call in ctr
+	// goes through XMLHttpRequest via xhr.ts's GET/POST, so this does too.
+	GET('/posts/library-photos', (request) => {
+		if (request.status !== 200) {
+			// No photos, or account-proxy unreachable - leave the row
+			// empty, same as the top/bottom shot row when live capture is
+			// disabled.
+			return;
+		}
+		var photos: LibraryPhoto[] = JSON.parse(request.responseText);
+		photos.forEach((p) => {
+			var thumb = document.createElement('img');
+			thumb.className = 'library-photo-picker-thumb';
+			thumb.src = '/posts/library-photos/' + p.id + '/thumb';
+			thumb.addEventListener('click', () => {
+				pickPhoto(p.id, thumb);
 			});
-		})
-		.catch(() => {
-			// No photos, or account-proxy unreachable - leave the row empty,
-			// same as the top/bottom shot row when live capture is disabled.
+			grid!.appendChild(thumb);
 		});
+	});
 
 	function pickPhoto(id: number, thumb: HTMLElement): void {
 		var full = new Image();

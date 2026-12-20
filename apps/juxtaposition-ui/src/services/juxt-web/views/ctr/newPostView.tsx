@@ -82,14 +82,17 @@ export function CtrNewPostView(props: NewPostViewProps): ReactNode {
 					className="post-button"
 				/>
 			</form>
-			<a
-				href="https://3dsphotos.nicoch.net/"
-				className="manage-photos-link"
-				target="_blank"
-				rel="noreferrer"
-			>
+			{/*
+				Plain text, not a link - tapping an <a> here would make
+				OLV's own (much more restricted) webview try to navigate
+				and validate 3dsphotos.nicoch.net's cert itself, which it
+				doesn't trust (confirmed on hardware). Same reason the Web
+				Access page never links out either: the user switches to
+				the real browser via the Home Menu on their own.
+			*/}
+			<p className="manage-photos-link">
 				{T.str('new_post.manage_photos')}
-			</a>
+			</p>
 		</div>
 	);
 }
