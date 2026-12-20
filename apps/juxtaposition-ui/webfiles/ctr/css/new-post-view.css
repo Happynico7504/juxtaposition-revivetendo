@@ -278,11 +278,11 @@
    one is both visible and an easy tap target on the 3DS's small,
    none-too-precise touchscreen.
 
-   Each one is a real radio input (see new-post-view.ts) styled the same
-   way as the top/bottom .shot radios above - appearance:none,
-   background-image set via script, :checked for the selected border -
-   not a plain <img>, since taps on a bare image don't reliably fire a
-   'click' event on this hardware. */
+   Each one is a real <button> (see new-post-view.ts), not an <img> or a
+   radio input - neither was tappable or D-pad-reachable on this
+   hardware (confirmed, see new-post-view.ts's own history on this).
+   The selected state is a plain .selected class, toggled by script,
+   since a button has no native :checked to lean on. */
 .library-photo-picker-grid {
     width: 300px;
     margin: 4px auto 0;
@@ -304,7 +304,7 @@
 
     border: 1px solid #f4e7f4;
     border-radius: 2px;
-    &:checked {
+    &.selected {
         border: 2px solid #b53cb5;
     }
 }

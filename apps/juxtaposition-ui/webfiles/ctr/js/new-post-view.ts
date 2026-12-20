@@ -126,30 +126,29 @@ function cropLibraryPhotoToScreenshotBlob(img: HTMLImageElement): string {
 // (confirmed), so there's no open/close step at all, just a normal part
 // of the page's own flow.
 //
-// Each one is a real radio input with its thumbnail as a CSS
-// background, exactly like the existing top/bottom shot radios right
-// above (.shot, appearance:none, background-image set via script,
-// :checked for the selected border) - already rendered server-side
-// (see newPostView.tsx), not created here. Both a plain click listener
-// on a bare <img> AND a radio input appended by client JS after the
-// page's initial layout failed to be tappable or D-pad-reachable on
-// this hardware (confirmed on hardware, twice) - only inputs present in
-// the initial markup work, same as the top/bottom shot radios. This
-// just wires up the 'change' listener on what's already there.
-function initLibraryPhotoGrid(page: Element, onPick: (blob: string, previewUrl: string, thumb: HTMLInputElement) => void): void {
+// Each one is a real <button>, already rendered server-side (see
+// newPostView.tsx), not created here - a click listener on a bare
+// <img>, and later a radio input appended by client JS, and even a
+// radio input rendered server-side, all failed to be tappable or
+// D-pad-reachable on this hardware in turn (confirmed on hardware,
+// three times). A plain <button> is, same as the SD-card picker's own
+// standalone button used to be. This just wires up the 'click' listener
+// on what's already there, and tracks the selected one with a plain
+// class (buttons have no native checked state like the radios above).
+function initLibraryPhotoGrid(page: Element, onPick: (blob: string, previewUrl: string, thumb: HTMLButtonElement) => void): void {
 	var grid = page.querySelector('[data-library-photo-picker-grid]') as HTMLElement | null;
 	if (!grid) {
 		return;
 	}
-	var thumbs = grid.querySelectorAll('.library-photo-picker-thumb') as NodeListOf<HTMLInputElement>;
+	var thumbs = grid.querySelectorAll('.library-photo-picker-thumb') as NodeListOf<HTMLButtonElement>;
 	thumbs.forEach((thumb) => {
 		var id = parseInt(thumb.getAttribute('data-photo-id')!, 10);
-		thumb.addEventListener('change', () => {
+		thumb.addEventListener('click', () => {
 			pickPhoto(id, thumb);
 		});
 	});
 
-	function pickPhoto(id: number, thumb: HTMLInputElement): void {
+	function pickPhoto(id: number, thumb: HTMLButtonElement): void {
 		var full = new Image();
 		full.onload = function () {
 			var blob = cropLibraryPhotoToScreenshotBlob(full);
@@ -180,11 +179,9 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 	var shotUpload = page.querySelector('[data-shot-upload]') as HTMLInputElement | null;
 	var shotPreview = page.querySelector('[data-shot-preview]') as HTMLImageElement | null;
 	var libraryPhotoBlob = page.querySelector('[data-library-photo-blob]') as HTMLInputElement | null;
-	var libraryPhotoSelected: HTMLInputElement | null = null;
+	var libraryPhotoSelected: HTMLButtonElement | null = null;
 	function clearLibraryPhotoSelection(): void {
-		if (libraryPhotoSelected) {
-			libraryPhotoSelected.checked = false;
-		}
+		libraryPhotoSelected?.classList.remove('selected');
 		libraryPhotoSelected = null;
 		if (libraryPhotoBlob) {
 			libraryPhotoBlob.value = '';
@@ -203,8 +200,8 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 		if (shotClear) {
 			shotClear.checked = false;
 		}
-		// thumb is already checked - that's what fired the 'change' event
-		// that got us here.
+		libraryPhotoSelected?.classList.remove('selected');
+		thumb.classList.add('selected');
 		libraryPhotoSelected = thumb;
 	});
 	if (shotUpload) {

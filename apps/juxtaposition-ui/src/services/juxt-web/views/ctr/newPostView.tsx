@@ -75,20 +75,24 @@ export function CtrNewPostView(props: NewPostViewProps): ReactNode {
 				</CtrPostComposeFields>
 				{/*
 					Rendered server-side, not fetched/appended by client JS
-					after the page loads - an <input> inserted into the DOM
+					after the page loads (an element inserted into the DOM
 					after the page's initial layout never became tappable or
-					D-pad-reachable on this hardware (confirmed), even though
-					it's the same real radio-input pattern the top/bottom shot
-					picker above already uses successfully. That picker's
-					inputs are present in the markup from the start, which is
-					the actual difference - so these are too.
+					D-pad-reachable on this hardware, confirmed - radio
+					inputs included, even though that's the pattern the
+					top/bottom shot picker above uses successfully when
+					it's present from the start).
+
+					A real <button>, not a radio input - same reasoning as
+					the SD-card picker's own standalone button (see
+					.shot-picker-standalone's history): a styled,
+					appearance:none radio still wasn't D-pad-reachable here,
+					while a plain <button> is.
 				*/}
 				<div className="library-photo-picker-grid" data-library-photo-picker-grid="1">
 					{props.libraryPhotos?.map(p => (
-						<input
+						<button
 							key={p.id}
-							type="radio"
-							name="library_photo_pick"
+							type="button"
 							className="library-photo-picker-thumb"
 							data-photo-id={p.id}
 							style={{ backgroundImage: `url(/posts/library-photos/${p.id}/thumb)` }}
