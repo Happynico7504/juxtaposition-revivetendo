@@ -135,24 +135,47 @@ function cropLibraryPhotoToScreenshotBlob(img: HTMLImageElement): string {
 // standalone button used to be. This just wires up the 'click' listener
 // on what's already there, and tracks the selected one with a plain
 // class (buttons have no native checked state like the radios above).
+// TEMPORARY: on-hardware diagnostics for why taps still don't do
+// anything. The real console has no visible console/devtools at all
+// (debug.global.js is only served to non-console browsers), so the
+// only way to see what's actually happening here is a native dialog -
+// remove these cave.dialog_oneButton calls once this is root-caused.
 function initLibraryPhotoGrid(page: Element, onPick: (blob: string, previewUrl: string, thumb: HTMLButtonElement) => void): void {
 	var grid = page.querySelector('[data-library-photo-picker-grid]') as HTMLElement | null;
 	if (!grid) {
 		return;
 	}
-	var thumbs = grid.querySelectorAll('.library-photo-picker-thumb') as NodeListOf<HTMLButtonElement>;
-	thumbs.forEach((thumb) => {
-		var id = parseInt(thumb.getAttribute('data-photo-id')!, 10);
-		thumb.addEventListener('click', () => {
-			pickPhoto(id, thumb);
+	try {
+		var thumbs = grid.querySelectorAll('.library-photo-picker-thumb') as NodeListOf<HTMLButtonElement>;
+		var wired = 0;
+		thumbs.forEach((thumb) => {
+			var id = parseInt(thumb.getAttribute('data-photo-id')!, 10);
+			thumb.addEventListener('click', () => {
+				cave.dialog_oneButton('Debug', 'tapped id=' + id, 'OK');
+				pickPhoto(id, thumb);
+			});
+			wired++;
 		});
-	});
+		if (wired === 0) {
+			cave.dialog_oneButton('Debug', 'grid found, 0 thumbs matched .library-photo-picker-thumb', 'OK');
+		}
+	} catch (e) {
+		cave.dialog_oneButton('Debug error', 'init: ' + String(e), 'OK');
+	}
 
 	function pickPhoto(id: number, thumb: HTMLButtonElement): void {
 		var full = new Image();
 		full.onload = function () {
-			var blob = cropLibraryPhotoToScreenshotBlob(full);
-			onPick(blob, 'data:image/jpeg;base64,' + blob, thumb);
+			try {
+				var blob = cropLibraryPhotoToScreenshotBlob(full);
+				onPick(blob, 'data:image/jpeg;base64,' + blob, thumb);
+				cave.dialog_oneButton('Debug', 'pick ok id=' + id + ' blobLen=' + blob.length, 'OK');
+			} catch (e) {
+				cave.dialog_oneButton('Debug error', 'crop/pick id=' + id + ': ' + String(e), 'OK');
+			}
+		};
+		full.onerror = function () {
+			cave.dialog_oneButton('Debug error', 'full image load failed id=' + id, 'OK');
 		};
 		full.src = '/posts/library-photos/' + id + '/full';
 	}
