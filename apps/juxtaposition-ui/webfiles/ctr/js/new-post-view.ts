@@ -118,6 +118,19 @@ function cropLibraryPhotoToScreenshotBlob(img: HTMLImageElement): string {
 	ctx.drawImage(img, sx, sy, sw, sh, 0, 0, LIBRARY_PHOTO_WIDTH, LIBRARY_PHOTO_HEIGHT);
 
 	var dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+	// TEMPORARY debug - blobLen came back 0, meaning dataUrl was already
+	// empty (or just "data:,") before the substring even ran. See what
+	// toDataURL actually returned, and whether PNG export (no quality
+	// arg, much more commonly supported in constrained canvas
+	// implementations) fares any better, to tell apart "JPEG export
+	// unsupported" from "canvas export unsupported at all here".
+	var pngDataUrl = canvas.toDataURL('image/png');
+	cave.dialog_oneButton(
+		'Debug',
+		'jpgLen=' + dataUrl.length + ' jpgHead=' + dataUrl.substring(0, 24)
+			+ ' pngLen=' + pngDataUrl.length + ' pngHead=' + pngDataUrl.substring(0, 24),
+		'OK'
+	);
 	return dataUrl.substring(dataUrl.indexOf(',') + 1);
 }
 
