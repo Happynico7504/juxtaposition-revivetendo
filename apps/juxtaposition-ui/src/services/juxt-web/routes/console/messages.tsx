@@ -17,6 +17,7 @@ import { WebMessagesView } from '@/services/juxt-web/views/web/messages';
 import { WebMessageThreadView } from '@/services/juxt-web/views/web/messageThread';
 import { getInvalidPostRegex, getUserAccountData } from '@/util';
 import { parseReq } from '@/services/juxt-web/routes/routeUtils';
+import { fetchLibraryPhotos } from '@/services/juxt-web/libraryPhotos';
 import { CtrNewPostPage } from '@/services/juxt-web/views/ctr/newPostView';
 import { PortalNewPostPage } from '@/services/juxt-web/views/portal/newPostView';
 import { CtrReportPostPage } from '@/services/juxt-web/views/ctr/reportPostView';
@@ -303,6 +304,7 @@ messagesRouter.get('/:message_id/create', async function (req, res) {
 
 	// Get the conversation member who *isn't* us
 	const partner = conversation.users[0].pid !== auth().pid ? conversation.users[0] : conversation.users[1];
+	const libraryPhotos = await fetchLibraryPhotos(auth().pid);
 
 	const props: NewPostViewProps = {
 		id: conversation.id,
@@ -310,7 +312,8 @@ messagesRouter.get('/:message_id/create', async function (req, res) {
 		messagePid: partner.pid,
 		url: `/friend_messages/new`,
 		show: 'message-page',
-		shotMode: 'allow'
+		shotMode: 'allow',
+		libraryPhotos
 	};
 	res.jsxForDirectory({
 		ctr: <CtrNewPostPage {...props} />,

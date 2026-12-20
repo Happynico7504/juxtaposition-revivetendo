@@ -19,6 +19,7 @@ import { PortalNewPostPage } from '@/services/juxt-web/views/portal/newPostView'
 import { PortalReportPostPage } from '@/services/juxt-web/views/portal/reportPostView';
 import { CtrReportPostPage } from '@/services/juxt-web/views/ctr/reportPostView';
 import { getShotMode, isPostingAllowed } from '@/services/juxt-web/routes/permissions';
+import { fetchLibraryPhotos } from '@/services/juxt-web/libraryPhotos';
 import { AutomodRule } from '@/models/automodRules';
 import type { Request, Response } from 'express';
 import type { PaintingUrls } from '@/images';
@@ -134,31 +135,13 @@ postsRouter.post('/empathy', yeahLimit, async function (req, res) {
 
 // My Photos picker (see patches/miiverse's history for why this exists -
 // the native camera/gallery applet never worked reliably, so uploading now
-// happens on the real browser instead, via relay-admin's /my/photos; this
-// just lets the compose view list/fetch what's already been uploaded).
-// Registered ahead of the /:post_id routes below so "library-photos" is
-// never swallowed as a post_id param.
+// happens on the real browser instead, via relay-admin's /my/photos). The
+// list itself is rendered server-side into the new-post view (see
+// fetchLibraryPhotos and newPostView.tsx) - these two just serve the
+// actual image bytes the rendered <input>s and the pick-time full-size
+// fetch reference by id. Registered ahead of the /:post_id routes below
+// so "library-photos" is never swallowed as a post_id param.
 const ACCOUNT_PROXY_INTERNAL = 'http://127.0.0.1:9191/internal/photos';
-
-postsRouter.get('/library-photos', async function (req, res) {
-	const pid = req.pid;
-	if (!pid) {
-		res.sendStatus(401);
-		return;
-	}
-	try {
-		const upstream = await fetch(`${ACCOUNT_PROXY_INTERNAL}/?pid=${pid}`);
-		if (!upstream.ok) {
-			res.sendStatus(502);
-			return;
-		}
-		const data = await upstream.json() as { ok: boolean; photos: Array<{ id: number; created_at: string }> };
-		res.json(data.photos ?? []);
-	} catch (e) {
-		logger.error(e, 'library-photos: account-proxy unreachable');
-		res.sendStatus(502);
-	}
-});
 
 async function proxyLibraryPhoto(req: Request, res: Response, kind: 'thumb' | 'full'): Promise<void> {
 	const pid = req.pid;
@@ -293,6 +276,7 @@ postsRouter.get('/:post_id/create', async function (req, res) {
 	}
 
 	const shotMode = getShotMode(community, auth().paramPackData);
+	const libraryPhotos = await fetchLibraryPhotos(auth().pid);
 
 	const props: NewPostViewProps = {
 		id: parent.community_id,
@@ -301,7 +285,8 @@ postsRouter.get('/:post_id/create', async function (req, res) {
 		show: 'post',
 		shotMode,
 		community,
-		errorText: query['error-text']
+		errorText: query['error-text'],
+		libraryPhotos
 	};
 	res.jsxForDirectory({
 		ctr: <CtrNewPostPage {...props} />,

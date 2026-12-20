@@ -1,6 +1,5 @@
 import { ctabOnShown } from './controls/ctabs';
 import { LOAD_ON_COMPOSE_KEY, PENDING_UPLOAD_KEY, readSavedPost } from './saved-posts';
-import { GET } from './xhr';
 
 export function initNewPostView(): void {
 	var page = document.querySelector('#add-post-page');
@@ -122,11 +121,6 @@ function cropLibraryPhotoToScreenshotBlob(img: HTMLImageElement): string {
 	return dataUrl.substring(dataUrl.indexOf(',') + 1);
 }
 
-type LibraryPhoto = {
-	id: number;
-	created_at: string;
-};
-
 // Always-visible stack of already-uploaded photos, below the text/shot
 // tabs - a popup/modal rendered poorly on this hardware's WebKit build
 // (confirmed), so there's no open/close step at all, just a normal part
@@ -135,41 +129,23 @@ type LibraryPhoto = {
 // Each one is a real radio input with its thumbnail as a CSS
 // background, exactly like the existing top/bottom shot radios right
 // above (.shot, appearance:none, background-image set via script,
-// :checked for the selected border) - NOT a plain <img> with a click
-// listener. Taps on a non-form element like a bare <img> don't reliably
-// generate a 'click' event on this hardware's touchscreen/browser
-// (confirmed: that's the whole reason the shot picker and the SD-card
-// button above are real inputs/buttons instead of styled divs/images),
-// so this follows the same already-working pattern instead of
-// reinventing a tap handler that doesn't fire.
+// :checked for the selected border) - already rendered server-side
+// (see newPostView.tsx), not created here. Both a plain click listener
+// on a bare <img> AND a radio input appended by client JS after the
+// page's initial layout failed to be tappable or D-pad-reachable on
+// this hardware (confirmed on hardware, twice) - only inputs present in
+// the initial markup work, same as the top/bottom shot radios. This
+// just wires up the 'change' listener on what's already there.
 function initLibraryPhotoGrid(page: Element, onPick: (blob: string, previewUrl: string, thumb: HTMLInputElement) => void): void {
 	var grid = page.querySelector('[data-library-photo-picker-grid]') as HTMLElement | null;
 	if (!grid) {
 		return;
 	}
-
-	// fetch() isn't available on this hardware's WebKit build (confirmed -
-	// it threw synchronously and took the rest of the page's scripts down
-	// with it, including the navbar). Every other network call in ctr
-	// goes through XMLHttpRequest via xhr.ts's GET/POST, so this does too.
-	GET('/posts/library-photos', (request) => {
-		if (request.status !== 200) {
-			// No photos, or account-proxy unreachable - leave the row
-			// empty, same as the top/bottom shot row when live capture is
-			// disabled.
-			return;
-		}
-		var photos: LibraryPhoto[] = JSON.parse(request.responseText);
-		photos.forEach((p) => {
-			var thumb = document.createElement('input');
-			thumb.type = 'radio';
-			thumb.name = 'library_photo_pick';
-			thumb.className = 'library-photo-picker-thumb';
-			thumb.style.backgroundImage = 'url(/posts/library-photos/' + p.id + '/thumb)';
-			thumb.addEventListener('change', () => {
-				pickPhoto(p.id, thumb);
-			});
-			grid!.appendChild(thumb);
+	var thumbs = grid.querySelectorAll('.library-photo-picker-thumb') as NodeListOf<HTMLInputElement>;
+	thumbs.forEach((thumb) => {
+		var id = parseInt(thumb.getAttribute('data-photo-id')!, 10);
+		thumb.addEventListener('change', () => {
+			pickPhoto(id, thumb);
 		});
 	});
 

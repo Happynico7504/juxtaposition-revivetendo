@@ -63,6 +63,12 @@ export type NewPostViewProps = {
 	// running game or community policy.
 	shotMode?: CommunityShotMode;
 
+	// CTR only - the viewer's own uploaded photos, rendered server-side
+	// into the picker grid below the compose form (see newPostView.tsx's
+	// own doc comment for why this has to be SSR'd rather than fetched by
+	// client JS after the page loads). Unused by web/portal.
+	libraryPhotos?: Array<{ id: number }>;
+
 	// Error feedback
 	errorText?: string;
 };

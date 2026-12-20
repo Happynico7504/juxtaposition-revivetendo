@@ -73,7 +73,28 @@ export function CtrNewPostView(props: NewPostViewProps): ReactNode {
 							)
 						: null }
 				</CtrPostComposeFields>
-				<div className="library-photo-picker-grid" data-library-photo-picker-grid="1"></div>
+				{/*
+					Rendered server-side, not fetched/appended by client JS
+					after the page loads - an <input> inserted into the DOM
+					after the page's initial layout never became tappable or
+					D-pad-reachable on this hardware (confirmed), even though
+					it's the same real radio-input pattern the top/bottom shot
+					picker above already uses successfully. That picker's
+					inputs are present in the markup from the start, which is
+					the actual difference - so these are too.
+				*/}
+				<div className="library-photo-picker-grid" data-library-photo-picker-grid="1">
+					{props.libraryPhotos?.map(p => (
+						<input
+							key={p.id}
+							type="radio"
+							name="library_photo_pick"
+							className="library-photo-picker-thumb"
+							data-photo-id={p.id}
+							style={{ backgroundImage: `url(/posts/library-photos/${p.id}/thumb)` }}
+						/>
+					))}
+				</div>
 				{props.errorText ? <p className="error-text">{props.errorText}</p> : null}
 				<input id="message_to_pid" type="hidden" name="message_to_pid" value={props.messagePid ?? undefined} />
 				<input

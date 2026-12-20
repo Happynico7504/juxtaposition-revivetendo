@@ -21,6 +21,7 @@ import { PortalNewPostPage } from '@/services/juxt-web/views/portal/newPostView'
 import { CtrSavedPostsPage } from '@/services/juxt-web/views/ctr/savedPostsView';
 import { CtrPostLaterPage } from '@/services/juxt-web/views/ctr/postLaterView';
 import { getShotMode, isPostingAllowed } from '@/services/juxt-web/routes/permissions';
+import { fetchLibraryPhotos } from '@/services/juxt-web/libraryPhotos';
 import { Community } from '@/models/communities';
 import { getAllFromList } from '@/api/helpers';
 import { WebSubCommunityView } from '@/services/juxt-web/views/web/subCommunityView';
@@ -154,6 +155,7 @@ communitiesRouter.get('/:communityID/create', async function (req, res) {
 	}
 
 	const shotMode = getShotMode(community, auth().paramPackData);
+	const libraryPhotos = await fetchLibraryPhotos(auth().pid);
 
 	const props: NewPostViewProps = {
 		id: community.olive_community_id,
@@ -162,7 +164,8 @@ communitiesRouter.get('/:communityID/create', async function (req, res) {
 		show: 'post',
 		shotMode,
 		community,
-		errorText: query['error-text']
+		errorText: query['error-text'],
+		libraryPhotos
 	};
 	res.jsxForDirectory({
 		ctr: <CtrNewPostPage {...props} />,
