@@ -89,23 +89,129 @@ function initSavedPostPreload(page: Element, memo_image: HTMLImageElement, memo_
 	});
 }
 
+var LIBRARY_PHOTO_WIDTH = 1280;
+var LIBRARY_PHOTO_HEIGHT = 720;
+
+// Cover-crops an already-loaded <img> to exactly 1280x720 and returns a
+// base64 JPEG blob (no data: prefix) - mirrors web.js's
+// onScreenshotFileChosen exactly, since that's what the server's
+// validResolutions check in images.ts actually validates against.
+function cropLibraryPhotoToScreenshotBlob(img: HTMLImageElement): string {
+	var canvas = document.createElement('canvas');
+	canvas.width = LIBRARY_PHOTO_WIDTH;
+	canvas.height = LIBRARY_PHOTO_HEIGHT;
+	var ctx = canvas.getContext('2d')!;
+
+	var targetAspect = LIBRARY_PHOTO_WIDTH / LIBRARY_PHOTO_HEIGHT;
+	var srcAspect = img.naturalWidth / img.naturalHeight;
+	var sx = 0;
+	var sy = 0;
+	var sw = img.naturalWidth;
+	var sh = img.naturalHeight;
+	if (srcAspect > targetAspect) {
+		sw = sh * targetAspect;
+		sx = (img.naturalWidth - sw) / 2;
+	} else {
+		sh = sw / targetAspect;
+		sy = (img.naturalHeight - sh) / 2;
+	}
+	ctx.drawImage(img, sx, sy, sw, sh, 0, 0, LIBRARY_PHOTO_WIDTH, LIBRARY_PHOTO_HEIGHT);
+
+	var dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+	return dataUrl.substring(dataUrl.indexOf(',') + 1);
+}
+
+type LibraryPhoto = {
+	id: number;
+	created_at: string;
+};
+
+// Always-visible row of already-uploaded thumbnails, styled and behaving
+// like the existing top/bottom shot radios right next to it (plain
+// bordered image, .selected on pick) - a popup/modal rendered poorly on
+// this hardware's WebKit build (confirmed), so there's no open/close step
+// at all, just a normal part of the page's own flow.
+function initLibraryPhotoGrid(page: Element, onPick: (blob: string, previewUrl: string, thumb: HTMLElement) => void): void {
+	var grid = page.querySelector('[data-library-photo-picker-grid]') as HTMLElement | null;
+	if (!grid) {
+		return;
+	}
+
+	fetch('/posts/library-photos')
+		.then((r) => r.json())
+		.then((photos: LibraryPhoto[]) => {
+			photos.forEach((p) => {
+				var thumb = document.createElement('img');
+				thumb.className = 'library-photo-picker-thumb';
+				thumb.src = '/posts/library-photos/' + p.id + '/thumb';
+				thumb.addEventListener('click', () => {
+					pickPhoto(p.id, thumb);
+				});
+				grid!.appendChild(thumb);
+			});
+		})
+		.catch(() => {
+			// No photos, or account-proxy unreachable - leave the row empty,
+			// same as the top/bottom shot row when live capture is disabled.
+		});
+
+	function pickPhoto(id: number, thumb: HTMLElement): void {
+		var full = new Image();
+		full.onload = function () {
+			var blob = cropLibraryPhotoToScreenshotBlob(full);
+			onPick(blob, 'data:image/jpeg;base64,' + blob, thumb);
+		};
+		full.src = '/posts/library-photos/' + id + '/full';
+	}
+}
+
 function initScreenshotControl(page: Element, ctab: Element): void {
-	// The SD card photo picker (shotUpload) isn't tied to the live-capture
-	// shot tab below at all - it's always rendered (see newPostView.tsx), so
-	// it can be present even when the shot tab isn't (e.g. posting outside of
-	// any matching running game, where shotMode is 'block'). Wire it up
+	// The uploaded-photo row isn't tied to the live-capture shot tab below
+	// at all - it's always rendered (see newPostView.tsx), so it can be
+	// present even when the shot tab isn't (e.g. posting outside of any
+	// matching running game, where shotMode is 'block'). Wire it up
 	// unconditionally, before any early return below.
+	//
+	// The real <input type=file>'s native dialog never opens on tap, even
+	// after the ChromeClient patch (confirmed on hardware), and the
+	// native camera/gallery applet route (PNOTE_AP) never worked reliably
+	// either, see patches/miiverse's history - so picking an uploaded
+	// photo goes through this plain thumbnail row instead. shotUpload
+	// stays a real but hidden file input, kept only for the submit-time
+	// lls-populate path below (live top/bottom captures).
+	// libraryPhotoBlob is a hidden field carrying the picked photo's
+	// already-cropped JPEG, read by the existing body.screenshot path
+	// server-side (same as web's own upload picker) - no server changes
+	// needed for the actual post submission.
 	var shotUpload = page.querySelector('[data-shot-upload]') as HTMLInputElement | null;
 	var shotPreview = page.querySelector('[data-shot-preview]') as HTMLImageElement | null;
+	var libraryPhotoBlob = page.querySelector('[data-library-photo-blob]') as HTMLInputElement | null;
+	var libraryPhotoSelected: HTMLElement | null = null;
+	function clearLibraryPhotoSelection(): void {
+		libraryPhotoSelected?.classList.remove('selected');
+		libraryPhotoSelected = null;
+		if (libraryPhotoBlob) {
+			libraryPhotoBlob.value = '';
+		}
+	}
+	initLibraryPhotoGrid(page, (blob, previewUrl, thumb) => {
+		libraryPhotoBlob!.value = blob;
+		shotUpload!.value = '';
+		shotUpload!.removeAttribute('lls');
+		if (shotPreview) {
+			shotPreview.style.backgroundImage = `url(${previewUrl})`;
+		}
+		shots.forEach((s) => {
+			s.checked = false;
+		});
+		if (shotClear) {
+			shotClear.checked = false;
+		}
+		libraryPhotoSelected?.classList.remove('selected');
+		thumb.classList.add('selected');
+		libraryPhotoSelected = thumb;
+	});
 	if (shotUpload) {
-		// A real, always-tappable <input type=file> sitting in its own row
-		// (see newPostView.tsx), not a separate control whose handler calls
-		// .click() on it elsewhere - NetFront only opens the native file
-		// dialog from user activation on the element actually tapped. A
-		// 'change' here during normal editing can only come from that real
-		// dialog - the lls-populate path below never fires it, and the only
-		// other place shotUpload is click()ed is the submit handler below,
-		// by which point editing is already done.
 		shotUpload.addEventListener('change', () => {
 			if (!shotUpload.files || shotUpload.files.length === 0) {
 				return;
@@ -120,7 +226,7 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 			if (shotClear) {
 				shotClear.checked = false;
 			}
-			shotUpload.classList.add('selected');
+			clearLibraryPhotoSelection();
 		});
 	}
 
@@ -158,7 +264,7 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 		// would reopen the file dialog on top of a file that's still there.
 		shotUpload!.value = '';
 		shotUpload!.setAttribute('lls', lls);
-		shotUpload!.classList.remove('selected');
+		clearLibraryPhotoSelection();
 	}
 	shots.forEach(s => s.addEventListener('change', pickShot));
 
@@ -172,11 +278,7 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 		if (!shotUpload!.hasAttribute('lls')) {
 			return;
 		}
-		// Fidget with disabled to keep it out of the D-pad navigation
-		shotUpload!.disabled = false;
-		shotUpload!.focus();
 		shotUpload!.click();
-		shotUpload!.blur();
 	});
 
 	// reset/clear button
@@ -187,7 +289,7 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 			}
 			shotUpload!.removeAttribute('lls');
 			shotUpload!.value = '';
-			shotUpload!.classList.remove('selected');
+			clearLibraryPhotoSelection();
 		});
 	}
 

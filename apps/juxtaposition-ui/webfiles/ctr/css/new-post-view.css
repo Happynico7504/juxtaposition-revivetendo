@@ -166,12 +166,10 @@
     }
 
     /* Display: none makes it stop taking focus.. so instead just kinda hide it.
-       This is for the original lls-driven capture input only - excluded here
-       is .shot-picker-standalone, the real user-facing SD card file input,
-       which needs to stay visible and actually tappable (pointer-events:
-       none and opacity:0 above would otherwise silently break it, and this
-       selector's specificity beats a plain class selector). */
-    input[type="file"]:not(.shot-picker-standalone) {
+       This is for the lls-driven capture input - the SD card picker is a
+       real <button> now (see newPostView.tsx), not an input[type=file], so
+       it never matches this selector at all. */
+    input[type="file"] {
         position: absolute;
         top: 0px;
         opacity: 0;
@@ -240,13 +238,60 @@
    existing row (34px beside the feeling selector, inside the tab-button
    row) previously left NetFront unable to render anything for it at all
    and dropped it out of D-pad focus order, so it gets its own full-width
-   row here. A bare, unstyled input - the styled-overlay version (a plain
-   span showing text, with the real input layered transparently on top of
-   it) went dead on hardware too even with the ChromeClient fix applied,
-   so this is back to just accepting whatever NetFront draws for it
-   natively while we isolate whether the wrapper/overlay itself is what's
-   breaking the tap. */
+   row here. */
 .shot-picker-row {
     width: 300px;
     margin: 0 auto 5px;
+}
+
+/* A real <button> now (see newPostView.tsx) - NetFront's native file
+   input chrome never worked here, so this needs its own visible styling
+   instead of falling back on whatever NetFront drew natively. */
+.shot-picker-standalone {
+    appearance: none;
+    display: block;
+    width: 100%;
+    padding: 8px 0;
+    cursor: pointer;
+
+    border: 1px solid gray;
+    border-radius: 2px;
+    background: -webkit-gradient(linear, left top, left bottom, from(#3b1b3b), to(#5c2a5c)) 0 0;
+    color: white;
+}
+
+/* Link to relay-admin's /my/photos (real browser only - see its own doc
+   comment for why; this link just opens it, the user switches there via
+   Home Menu like the existing Web Access page). */
+.manage-photos-link {
+    display: block;
+    width: 300px;
+    margin: 6px auto 0;
+    text-align: center;
+    font-size: 12px;
+    color: #e9c7e9;
+}
+
+/* Row of already-uploaded thumbnails, below the text/shot tabs - no
+   popup/dialog at all (confirmed rendering poorly on this hardware's
+   WebKit build), just plain inline images styled the same way the
+   existing top/bottom shot thumbnails right above are (border, .selected
+   state), always part of the page's normal flow. */
+.library-photo-picker-grid {
+    width: 300px;
+    margin: 4px auto 0;
+    font-size: 0; /* collapse whitespace between inline images */
+}
+
+.library-photo-picker-thumb {
+    display: inline-block;
+    width: 48px;
+    height: 48px;
+    margin: 2px;
+    object-fit: cover;
+    border: 1px solid #f4e7f4;
+    border-radius: 2px;
+    &.selected {
+        border: 1px solid #b53cb5;
+    }
 }

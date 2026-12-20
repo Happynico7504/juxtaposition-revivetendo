@@ -30,31 +30,30 @@ export function CtrNewPostView(props: NewPostViewProps): ReactNode {
 				<CtrPostComposeFields
 					userPid={user.pid}
 					shotPicker={(
-						// Not tab-gated like the live-capture shot tab below, and not
-						// gated on shotMode/community policy at all - an SD card photo
-						// isn't tied to a specific community or running game, so it's
-						// always available, same as on web. Gets its own full-width row
-						// (see CtrPostComposeFields), not squeezed into the tab-button
-						// row or the free space beside the feeling selector - neither
-						// had room for NetFront to render anything for this. Back to a
-						// bare, unstyled input again: the overlay version (a styled
-						// span with the real input layered transparently on top of it)
-						// went dead on hardware too even after the ChromeClient patch,
-						// so testing whether the wrapper/overlay itself is what's
-						// eating the tap, isolated from any styling. It's the SAME
-						// input the shot tab below hands to cave.lls_setCaptureImage
-						// for a live capture - querying it by its data-shot-upload
-						// attribute doesn't care where in the DOM it physically sits.
-						<input
-							type="file"
-							name="shot"
-							data-shot-upload="1"
-							accept="image/*"
-							capture
-							id="shot-file-label"
-							className="shot-picker-standalone"
-							title={T.str('new_post.pick_photo')}
-						/>
+						// NetFront's native file-select dialog for an <input
+						// type=file> never actually opens on tap, even after the
+						// ChromeClient patch (confirmed on hardware), so there's no
+						// point presenting this as a real file input to the user -
+						// picking an uploaded photo instead happens via the plain
+						// thumbnail row below the text box (library-photo-picker-grid
+						// further down), not through this (invisible) slot at all.
+						// shotUpload is still queried by its data-shot-upload
+						// attribute, kept around only for the live-capture
+						// (top/bottom) submit-time lls-populate path below, which
+						// still needs a real file input to work.
+						<>
+							<input
+								type="file"
+								name="shot"
+								data-shot-upload="1"
+								hidden
+							/>
+							<input
+								type="hidden"
+								name="screenshot"
+								data-library-photo-blob="1"
+							/>
+						</>
 					)}
 				>
 					{props.shotMode !== 'block'
@@ -74,6 +73,7 @@ export function CtrNewPostView(props: NewPostViewProps): ReactNode {
 							)
 						: null }
 				</CtrPostComposeFields>
+				<div className="library-photo-picker-grid" data-library-photo-picker-grid="1"></div>
 				{props.errorText ? <p className="error-text">{props.errorText}</p> : null}
 				<input id="message_to_pid" type="hidden" name="message_to_pid" value={props.messagePid ?? undefined} />
 				<input
@@ -82,6 +82,14 @@ export function CtrNewPostView(props: NewPostViewProps): ReactNode {
 					className="post-button"
 				/>
 			</form>
+			<a
+				href="https://3dsphotos.nicoch.net/"
+				className="manage-photos-link"
+				target="_blank"
+				rel="noreferrer"
+			>
+				{T.str('new_post.manage_photos')}
+			</a>
 		</div>
 	);
 }

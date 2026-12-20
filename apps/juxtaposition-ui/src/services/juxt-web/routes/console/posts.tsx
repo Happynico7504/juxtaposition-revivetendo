@@ -132,6 +132,65 @@ postsRouter.post('/empathy', yeahLimit, async function (req, res) {
 	await redisRemove(`${post.pid}_user_page_posts`);
 });
 
+// My Photos picker (see patches/miiverse's history for why this exists -
+// the native camera/gallery applet never worked reliably, so uploading now
+// happens on the real browser instead, via relay-admin's /my/photos; this
+// just lets the compose view list/fetch what's already been uploaded).
+// Registered ahead of the /:post_id routes below so "library-photos" is
+// never swallowed as a post_id param.
+const ACCOUNT_PROXY_INTERNAL = 'http://127.0.0.1:9191/internal/photos';
+
+postsRouter.get('/library-photos', async function (req, res) {
+	const pid = req.pid;
+	if (!pid) {
+		res.sendStatus(401);
+		return;
+	}
+	try {
+		const upstream = await fetch(`${ACCOUNT_PROXY_INTERNAL}/?pid=${pid}`);
+		if (!upstream.ok) {
+			res.sendStatus(502);
+			return;
+		}
+		const data = await upstream.json() as { ok: boolean; photos: Array<{ id: number; created_at: string }> };
+		res.json(data.photos ?? []);
+	} catch (e) {
+		logger.error(e, 'library-photos: account-proxy unreachable');
+		res.sendStatus(502);
+	}
+});
+
+async function proxyLibraryPhoto(req: Request, res: Response, kind: 'thumb' | 'full'): Promise<void> {
+	const pid = req.pid;
+	const id = req.params.id;
+	if (!pid || !id) {
+		res.sendStatus(401);
+		return;
+	}
+	try {
+		const upstream = await fetch(`${ACCOUNT_PROXY_INTERNAL}/${id}/${kind}?pid=${pid}`);
+		if (!upstream.ok || !upstream.body) {
+			res.sendStatus(404);
+			return;
+		}
+		res.set('Content-Type', 'image/jpeg');
+		res.set('Cache-Control', 'private, max-age=86400');
+		const buf = Buffer.from(await upstream.arrayBuffer());
+		res.send(buf);
+	} catch (e) {
+		logger.error(e, 'library-photos: account-proxy unreachable');
+		res.sendStatus(502);
+	}
+}
+
+postsRouter.get('/library-photos/:id/thumb', async function (req, res) {
+	await proxyLibraryPhoto(req, res, 'thumb');
+});
+
+postsRouter.get('/library-photos/:id/full', async function (req, res) {
+	await proxyLibraryPhoto(req, res, 'full');
+});
+
 postsRouter.post('/new', postLimit, upload.fields([{ name: 'shot', maxCount: 1 }]), async function (req, res) {
 	await newPost(req, res);
 });
