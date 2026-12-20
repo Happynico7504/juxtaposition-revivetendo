@@ -127,12 +127,22 @@ type LibraryPhoto = {
 	created_at: string;
 };
 
-// Always-visible row of already-uploaded thumbnails, styled and behaving
-// like the existing top/bottom shot radios right next to it (plain
-// bordered image, .selected on pick) - a popup/modal rendered poorly on
-// this hardware's WebKit build (confirmed), so there's no open/close step
-// at all, just a normal part of the page's own flow.
-function initLibraryPhotoGrid(page: Element, onPick: (blob: string, previewUrl: string, thumb: HTMLElement) => void): void {
+// Always-visible stack of already-uploaded photos, below the text/shot
+// tabs - a popup/modal rendered poorly on this hardware's WebKit build
+// (confirmed), so there's no open/close step at all, just a normal part
+// of the page's own flow.
+//
+// Each one is a real radio input with its thumbnail as a CSS
+// background, exactly like the existing top/bottom shot radios right
+// above (.shot, appearance:none, background-image set via script,
+// :checked for the selected border) - NOT a plain <img> with a click
+// listener. Taps on a non-form element like a bare <img> don't reliably
+// generate a 'click' event on this hardware's touchscreen/browser
+// (confirmed: that's the whole reason the shot picker and the SD-card
+// button above are real inputs/buttons instead of styled divs/images),
+// so this follows the same already-working pattern instead of
+// reinventing a tap handler that doesn't fire.
+function initLibraryPhotoGrid(page: Element, onPick: (blob: string, previewUrl: string, thumb: HTMLInputElement) => void): void {
 	var grid = page.querySelector('[data-library-photo-picker-grid]') as HTMLElement | null;
 	if (!grid) {
 		return;
@@ -151,17 +161,19 @@ function initLibraryPhotoGrid(page: Element, onPick: (blob: string, previewUrl: 
 		}
 		var photos: LibraryPhoto[] = JSON.parse(request.responseText);
 		photos.forEach((p) => {
-			var thumb = document.createElement('img');
+			var thumb = document.createElement('input');
+			thumb.type = 'radio';
+			thumb.name = 'library_photo_pick';
 			thumb.className = 'library-photo-picker-thumb';
-			thumb.src = '/posts/library-photos/' + p.id + '/thumb';
-			thumb.addEventListener('click', () => {
+			thumb.style.backgroundImage = 'url(/posts/library-photos/' + p.id + '/thumb)';
+			thumb.addEventListener('change', () => {
 				pickPhoto(p.id, thumb);
 			});
 			grid!.appendChild(thumb);
 		});
 	});
 
-	function pickPhoto(id: number, thumb: HTMLElement): void {
+	function pickPhoto(id: number, thumb: HTMLInputElement): void {
 		var full = new Image();
 		full.onload = function () {
 			var blob = cropLibraryPhotoToScreenshotBlob(full);
@@ -192,9 +204,11 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 	var shotUpload = page.querySelector('[data-shot-upload]') as HTMLInputElement | null;
 	var shotPreview = page.querySelector('[data-shot-preview]') as HTMLImageElement | null;
 	var libraryPhotoBlob = page.querySelector('[data-library-photo-blob]') as HTMLInputElement | null;
-	var libraryPhotoSelected: HTMLElement | null = null;
+	var libraryPhotoSelected: HTMLInputElement | null = null;
 	function clearLibraryPhotoSelection(): void {
-		libraryPhotoSelected?.classList.remove('selected');
+		if (libraryPhotoSelected) {
+			libraryPhotoSelected.checked = false;
+		}
 		libraryPhotoSelected = null;
 		if (libraryPhotoBlob) {
 			libraryPhotoBlob.value = '';
@@ -213,8 +227,8 @@ function initScreenshotControl(page: Element, ctab: Element): void {
 		if (shotClear) {
 			shotClear.checked = false;
 		}
-		libraryPhotoSelected?.classList.remove('selected');
-		thumb.classList.add('selected');
+		// thumb is already checked - that's what fired the 'change' event
+		// that got us here.
 		libraryPhotoSelected = thumb;
 	});
 	if (shotUpload) {

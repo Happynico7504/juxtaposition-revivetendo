@@ -274,25 +274,37 @@
 
 /* Stack of already-uploaded photos, below the text/shot tabs - no
    popup/dialog at all (confirmed rendering poorly on this hardware's
-   WebKit build), just plain block images, always part of the page's
-   normal flow. Full page-width (not a row of tiny thumbnails) so each
+   WebKit build), full page-width (not a row of tiny thumbnails) so each
    one is both visible and an easy tap target on the 3DS's small,
-   none-too-precise touchscreen. */
+   none-too-precise touchscreen.
+
+   Each one is a real radio input (see new-post-view.ts) styled the same
+   way as the top/bottom .shot radios above - appearance:none,
+   background-image set via script, :checked for the selected border -
+   not a plain <img>, since taps on a bare image don't reliably fire a
+   'click' event on this hardware. */
 .library-photo-picker-grid {
     width: 300px;
     margin: 4px auto 0;
 }
 
 .library-photo-picker-thumb {
+    appearance: none;
     display: block;
     width: 300px;
     height: 160px;
     margin: 0 0 4px;
-    object-fit: cover;
+    padding: 0;
     cursor: pointer;
+
+    background-color: #6e326e;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
     border: 1px solid #f4e7f4;
     border-radius: 2px;
-    &.selected {
+    &:checked {
         border: 2px solid #b53cb5;
     }
 }
